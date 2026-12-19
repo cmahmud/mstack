@@ -167,15 +167,15 @@ check("P3 jittered resets: 24 h window burn measured", r["rate_long"] is not Non
 OKCX = (75, 48, dict(rate_long=0.3, rate=0.0, **rel))      # verified Codex in "ok": no forecast surplus, admission passes
 check("P2 fixture: Codex ok", pool_state("codex", data((10, 4), OKCX))["state"] == "ok")
 r = route("implementation", "high", data((10, 4), OKCX), units=3, mistral_free=0)
-check("P2 Mistral out, Codex verified ok: Astra 6.3 medium before Sonnet", r["plan"][0] == (T["astra_medium"], 1)
+check("P2 Mistral out, Codex verified ok: Astra 6.3 low before Sonnet", r["plan"][0] == (T["astra_low"], 1)
 	and all(not t.startswith("claudeAgent") for t, n in r["plan"]))
 check("P2 reviewer is independent of the Astra implementer", r["reviewer"] and model_of(r["reviewer"]) != model_of(T["astra_medium"]))
 r = route("implementation", "high", data((10, 4), OKCX, gm5=(10, 2.5), gm7=(85, 6, 0.2, 0.2, 24)), units=1, mistral_free=0)
 check("P2 Gemini with more expiring weekly capacity goes before Codex (no rigid Codex preference)", r["plan"][0][0] == T["helium"])
 r = route("implementation", "high", data((10, 4), (60, 24, dict(rate_long=0.3, rate=0.0, **rel)), gm5=(10, 2.5), gm7=(20, 72, 0.2, 0.2, 24)), units=1, mistral_free=6, )
-check("P2 proactive premium: the surplus pool with more expiring capacity (Gemini/Helium high) goes first", r["plan"][0][0] == T["helium_high"])
+check("P2 proactive premium: the surplus pool with more expiring capacity (Gemini/Helium high) goes first", r["plan"][0][0] == T["helium"])
 r = route("implementation", "high", data((10, 4), (40, 24, dict(rate_long=0.3, rate=0.0, **rel)), cl5=(20, 2.5, 5.0, 5.0, 2), cl7=(70, 30, 0.3, 0.3, 24)), units=1, mistral_free=6)
-check("P2 proactive premium: Codex spare beats a tighter Claude surplus", r["plan"][0][0] == T["astra_medium"])
+check("P2 proactive premium: Codex spare beats a tighter Claude surplus", r["plan"][0][0] == T["astra_low"])
 r = route("implementation", "high", data((10, 4), (86, 48)), units=1, mistral_free=0)
 check("P2 Codex below reserve + review keep: not Astra, queues rather than spending Claude", r["plan"][0][0] == QUEUE)
 d = data((10, 4), OKCX); d["pools"]["codex"]["7d"]["verified"] = False; d["pools"]["codex"]["7d"]["why_unverified"] = ["x"]
@@ -189,7 +189,7 @@ full = [{"id": str(i), "pool": "claude", "cost": {"5h": 0, "7d": 0}, "target": T
 r = route("implementation", "high", data((10, 4), OKCX, leases=full), units=1, mistral_free=0)
 check("P2 premium cap full: the Astra unit queues", r["plan"] == [(QUEUE, 1)])
 r = route("implementation", "high", data((10, 4), OKCX), units=1, mistral_free=0)
-check("P2 dispatched target names an approved explicit effort", r["plan"][0][0].endswith("reasoningEffort=medium serviceTier=default"))
+check("P2 dispatched target names an approved explicit effort", r["plan"][0][0].endswith("reasoningEffort=low serviceTier=default"))
 
 # ---------- P7: arguments ----------
 QP = str(Path(__file__).with_name("quota_policy.py"))

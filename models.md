@@ -1,21 +1,22 @@
 # mstack model configuration for T3. One line per role.
-# Coarse-boundary 4-model frontier stack + DeepSeek bulk overflow:
+# Coarse-boundary frontier stack + DeepSeek bulk-first overflow:
 #   Plan / architecture:          Claude Opus 5.5 (medium ONLY — planner/orchestrator only, never high+)
-#   Primary eng / debug / review: GPT-6.3 Astra (medium & low)
-#   UI / frontend / repo impl:    Gemini 4 Neon (low/medium)
-#   Everyday / subagents / fast:  Gemini Helium (low/medium/high — low: swarm/bounded, medium: research/general/low review, high: complex impl/critical/escalation)
-#   Bulk / overflow:              pi/mistral-api/deepseek-v4-1-flash-1017 (high; payg=False)
-#                                 or opencode/deepseek-v4.1-flash-free (variant=low|high, 1214 Free)
-# Off automatic routing: Opus high+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon/Hydrogen.
+#   Primary eng / debug / review: GPT-6.3 Astra (low DEFAULT; medium via --astra / escalation only)
+#   Primary Gemini coder / UI:    Gemini Helium (low/medium — capped at medium; default for regular subagents & swarm)
+#   Gemini research / workers:    Gemini 4 Hydrogen (low/medium — research, docs, tests, bounded parallel workers)
+#   Independent review (Gemini):  Gemini 4 Neon (medium — reserved mainly for review; codes only when necessary)
+#   Bulk / low-complexity FIRST:  opencode/deepseek-v4.1-flash-free (variant=low|high, 1214 Free)
+#                                 or pi/mistral-api/deepseek-v4-1-flash-1017 (high; payg=False)
+# Off automatic routing: Opus high+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon.
 # defaults: 3
 # budget: small (medium)
-feature, refactoring: antigravity/gemini-helium thought_level=high
-bug-fix: codex/gpt-6.3-astra reasoningEffort=medium serviceTier=default
-perf-issue: codex/gpt-6.3-astra reasoningEffort=medium serviceTier=default
-hillclimb: antigravity/gemini-4-neon thought_level=medium
+feature, refactoring: antigravity/gemini-helium thought_level=medium
+bug-fix: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default
+perf-issue: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default
+hillclimb: antigravity/gemini-helium thought_level=medium
 planning and architecture: claudeAgent/claude-opus-5-5 effort=medium
-arena runners: codex/gpt-6.3-astra reasoningEffort=medium serviceTier=default, antigravity/gemini-helium thought_level=high
-arena cross-judge pool: codex/gpt-6.3-astra reasoningEffort=medium serviceTier=default, antigravity/gemini-helium thought_level=medium
+arena runners: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default, antigravity/gemini-helium thought_level=medium
+arena cross-judge pool: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default, antigravity/gemini-4-neon thought_level=medium
 swarm workers: antigravity/gemini-helium thought_level=low
-interrogate reviewers: codex/gpt-6.3-astra reasoningEffort=medium serviceTier=default, antigravity/gemini-helium thought_level=high
+interrogate reviewers: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default, antigravity/gemini-4-neon thought_level=medium
 session hook: off

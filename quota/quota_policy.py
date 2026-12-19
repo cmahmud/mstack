@@ -86,7 +86,7 @@ COST = {
 	# pricing. Refine from ordinary Codex 5 h/7 d readings around Luna leases.
 	"codex/gpt-6-luna": {"5h": 1.0, "7d": 0.3},
 	"antigravity/gemini-4-neon": {"5h": 3.0, "7d": 0.5},
-	"antigravity/gemini-4-hydrogen": {"5h": 2.0, "7d": 0.3},  # legacy: off the roster, existing leases stay charged
+	"antigravity/gemini-4-hydrogen": {"5h": 2.0, "7d": 0.3},  # estimate until readings calibrate it
 	"antigravity/gemini-helium": {"5h": 2.0, "7d": 0.3},  # conservative estimate until readings calibrate it
 }
 # gpt-6.3-astra costs differ per reasoning effort (one model, three costs), so it is not in COST; cost_of()
@@ -104,7 +104,8 @@ T = {
 	"neon": "antigravity/gemini-4-neon thought_level=medium",
 	"helium_low": "antigravity/gemini-helium thought_level=low",
 	"helium": "antigravity/gemini-helium thought_level=medium",
-	"helium_high": "antigravity/gemini-helium thought_level=high",
+	"hydrogen_low": "antigravity/gemini-4-hydrogen thought_level=low",
+	"hydrogen": "antigravity/gemini-4-hydrogen thought_level=medium",
 	"glm_low": "acpRegistry_mistral_vibe/zai-glm-5-3 thinking=low",
 	"glm_high": "acpRegistry_mistral_vibe/zai-glm-5-3 thinking=high",
 	"glm_max": "acpRegistry_mistral_vibe/zai-glm-5-3 thinking=max",  # --escalate only, never automatic
@@ -119,7 +120,8 @@ APPROVED = {  # model -> allowed efforts, ascending; --escalate moves one step u
 	"claudeAgent/claude-opus-5-5": ("medium",),
 	"codex/gpt-6.3-astra": ("low", "medium"),
 	"antigravity/gemini-4-neon": ("low", "medium"),
-	"antigravity/gemini-helium": ("low", "medium", "high"),
+	"antigravity/gemini-helium": ("low", "medium"),
+	"antigravity/gemini-4-hydrogen": ("low", "medium"),
 	"acpRegistry_mistral_vibe/zai-glm-5-3": ("low", "high", "max"),
 	"acpRegistry_mistral_vibe/deepseek-v4-1-flash-1017": ("off", "low", "high", "max"),
 	"opencode/deepseek-v4.1-flash-free": ("low", "high"),
@@ -886,7 +888,7 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 		reserved for Opus planning, so if neither Gemini nor Codex can take it, queue."""
 		if global_left <= 0 or mem >= 4:
 			return QUEUE
-		cands = [T["helium_low"], T["astra_low"]] if complexity == "low" else [T["astra_medium"], T["helium"]]
+		cands = [T["helium_low"], T["astra_low"]] if complexity == "low" else [T["astra_low"], T["helium"]]
 		elig = [t for t in cands if st[pool_of(t)]["state"] in ("ok", "surplus") and st[pool_of(t)]["slots"] > 0
 			and admission_gate([(t, 1)], kind, data, st)[0] == [(t, 1)]]
 		if elig:
@@ -903,7 +905,7 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 		first. Skips a candidate whose model implemented the work, whose pool is blocked, Luna when it has no
 		room, anything the admission gate would not admit unchanged, and premium candidates when the shared
 		cap is full (cap_only then means: skipped only because of that cap)."""
-		base = [T["astra_medium"], T["neon"], T["helium_high"]] if complexity == "high" \
+		base = [T["astra_low"], T["neon"], T["helium"]] if complexity == "high" \
 			else [T["helium"], T["astra_low"], T["neon"]]
 		out, cap_only = [], False
 		# Compare bare model names: the same model behind another provider (e.g. Dot's gpt-6.3-astra) is not independent.
@@ -1009,28 +1011,31 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 			why.append("no independent reviewer has quota: ask the user")
 			plan = [("ask the user", 1)]
 	elif eff:
-		# Bounded low-complexity work: Helium low on Gemini surplus, else Mistral, else Helium fallback, else queue.
+		# Bounded low-complexity work: OpenCode DeepSeek 1214 Free first when Mistral is out, with
+		# Gemini Helium low on surplus; Astra Low handles low debug overflow and explicit requests.
 		edt = kind in ("exploration", "docs", "test")
 		left = units
-		p, n = premium(T["helium_low"], T["astra_low"])
-		if p:
-			take = min(left, n, 1 if edt else n)
-			plan.append((p, take)); left -= take
-			why.append(f"{pool_of(p)} has surplus quota: {model_of(p)} takes bounded work")
-		if left and mistral_ok and mistral_free > 0:
-			take = min(left, mistral_free)
-			plan.append((mistral[kind], take)); left -= take
-			why.append("high-volume work stays on Mistral")
-		if left and not mistral_ok:
-			fb = fallback()
-			if fb != QUEUE:
-				plan.append((fb, 1)); left -= 1
-				why.append(f"Mistral unavailable: {model_of(fb)}, one at a time")
-			if left and kind in ("exploration", "docs", "test", "implementation"):
+		if mistral_ok and mistral_free > 0:
+			p, n = premium(T["helium_low"], T["astra_low"])
+			if p:
+				take = min(left, n, 1 if edt else n)
+				plan.append((p, take)); left -= take
+				why.append(f"{pool_of(p)} has surplus quota: {model_of(p)} takes bounded work")
+			if left:
+				take = min(left, mistral_free)
+				plan.append((mistral[kind], take)); left -= take
+				why.append("high-volume work stays on Mistral")
+		else:
+			if kind in ("exploration", "docs", "test", "implementation"):
 				plan.append((T["oc_ds_low"], left)); left = 0
-				why.append("OpenCode DeepSeek V4.1 Flash 1214 Free takes bulk overflow (aggregate cap applies)")
-			elif left:
-				why.append("Mistral unavailable and Gemini cannot take overflow: the unit queues")
+				why.append("Mistral unavailable: OpenCode DeepSeek V4.1 Flash 1214 Free takes bulk work first (saves Codex/Gemini)")
+			else:
+				fb = fallback()
+				if fb != QUEUE:
+					plan.append((fb, 1)); left -= 1
+					why.append(f"Mistral unavailable: {model_of(fb)}, one at a time")
+				else:
+					why.append("Mistral unavailable and Gemini/Codex cannot take overflow: the unit queues")
 		if left:
 			plan.append((QUEUE, left))
 	elif kind in ("exploration", "docs", "test"):
@@ -1046,13 +1051,8 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 				plan.append((mistral[kind], take)); left -= take
 				why.append("high-volume work stays on Mistral")
 			if left and not mistral_ok:
-				fb = fallback()
-				if fb != QUEUE:
-					plan.append((fb, 1)); left -= 1
-					why.append(f"Mistral unavailable: {model_of(fb)}, one at a time")
-				if left:
-					plan.append((T["oc_ds_high"], left)); left = 0
-					why.append("OpenCode DeepSeek V4.1 Flash 1214 Free takes high bulk overflow (aggregate cap applies)")
+				plan.append((T["oc_ds_high"], left)); left = 0
+				why.append("Mistral unavailable: OpenCode DeepSeek V4.1 Flash 1214 Free takes high bulk work first (saves Codex/Gemini)")
 			if left:
 				plan.append((QUEUE, left))
 	else:
@@ -1065,16 +1065,16 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 				why.append("Astra requested but Codex quota is unknown or blocked: the unit queues (Opus only plans)")
 		else:
 			if kind == "critical":
-				p, n = premium(T["astra_medium"], T["helium_high"])  # Opus only plans: never a worker
+				p, n = premium(T["astra_low"], T["helium"])  # Opus only plans; Astra Low is the default Codex tier
 			elif kind == "debug":
-				p, n = premium(T["astra_medium"]) if complexity == "high" else (None, 0)
+				p, n = premium(T["astra_low"]) if complexity == "high" else (None, 0)
 			elif kind == "ui":
-				p, n = premium(T["neon"]) if complexity == "high" else (None, 0)
+				p, n = premium(T["helium"]) if complexity == "high" else (None, 0)
 			else:
-				p, n = (None, 0) if complexity == "low" else premium(T["astra_medium"], T["helium_high"], T["neon"])
-			default = {"ui": (T["neon_low"] if complexity == "low" else T["neon"]) if st["gemini"]["state"] != "blocked"
+				p, n = (None, 0) if complexity == "low" else premium(T["astra_low"], T["helium"])
+			default = {"ui": (T["helium_low"] if complexity == "low" else T["helium"]) if st["gemini"]["state"] != "blocked"
 					else QUEUE,
-				"debug": T["astra_medium"] if complexity == "high" and st["codex"]["state"] != "blocked" else T["glm_high"]}.get(kind, mistral[kind])
+				"debug": T["astra_low"] if complexity == "high" and st["codex"]["state"] != "blocked" else T["glm_high"]}.get(kind, mistral[kind])
 			if default.startswith("acpRegistry") and not mistral_ok:
 				default = fallback()
 			left = units

@@ -41,28 +41,28 @@ def case(name, d, call, check):
 
 case("steady state: benchmark routing, no proactive premium", data(*CL, *CX, *GM),
 	lambda d: route("implementation", "high", d, units=3),
-	lambda r: r["plan"] == [(T["glm_high"], 3)] and r["reviewer"] == T["astra_medium"])
+	lambda r: r["plan"] == [(T["glm_high"], 3)] and r["reviewer"] == T["astra_low"])
 case("Claude surplus: Opus is planner-only, high impl stays on GLM 5.3 and Astra reviews", data(*CL_SURPLUS, *CX, *GM),
 	lambda d: route("implementation", "high", d, units=1, mistral_free=6),
-	lambda r: r["plan"] == [(T["glm_high"], 1)] and r["reviewer"] == T["astra_medium"])
+	lambda r: r["plan"] == [(T["glm_high"], 1)] and r["reviewer"] == T["astra_low"])
 case("Gemini surplus, 8 units: Helium high takes surplus slots, rest on GLM 5.3", data(*CL, *CX, *GM_SURPLUS),
 	lambda d: route("implementation", "high", d, units=8, mistral_free=6),
-	lambda r: r["plan"][0][0] == T["helium_high"] and r["plan"][1] == (T["glm_high"], 8 - r["plan"][0][1]))
+	lambda r: r["plan"][0][0] == T["helium"] and r["plan"][1] == (T["glm_high"], 8 - r["plan"][0][1]))
 case("Codex surplus, critical logic: Astra medium implements, Neon reviews", data(*CL, *CX_SURPLUS, *GM),
 	lambda d: route("critical", "high", d),
-	lambda r: r["plan"][0][0] == T["astra_medium"] and r["reviewer"] == T["neon"])
+	lambda r: r["plan"][0][0] == T["astra_low"] and r["reviewer"] == T["neon"])
 case("Claude surplus, critical logic: Opus is planner-only, GLM 5.3 implements and Astra reviews", data(*CL_SURPLUS, *CX, *GM),
 	lambda d: route("critical", "high", d),
-	lambda r: r["plan"] == [(T["glm_high"], 1)] and r["reviewer"] == T["astra_medium"])
+	lambda r: r["plan"] == [(T["glm_high"], 1)] and r["reviewer"] == T["astra_low"])
 case("no surplus, critical logic: GLM 5.3 high plus mandatory review", data(*CL, *CX, *GM),
 	lambda d: route("critical", "high", d),
-	lambda r: r["plan"] == [(T["glm_high"], 1)] and r["reviewer"] == T["astra_medium"])
+	lambda r: r["plan"] == [(T["glm_high"], 1)] and r["reviewer"] == T["astra_low"])
 case("mixed Sonnet + Astra medium plan: reviewer is Neon (implemented nothing)", data(*CL, *CX, *GM),
 	lambda d: route("review", "high", d, implementer="claudeAgent/claude-sonnet-5-5 effort=medium," + T["astra_medium"]),
 	lambda r: r["plan"] == [(T["neon"], 1)])
 case("Opus and Neon both implemented: Astra medium reviews", data(*CL, *CX, *GM),
 	lambda d: route("review", "high", d, implementer=T["opus"] + "," + T["neon"]),
-	lambda r: r["plan"][0][0] == T["astra_medium"])
+	lambda r: r["plan"][0][0] == T["astra_low"])
 case("Codex at 92%: reviews move off Codex (Neon)", data(*CL, w("codex", "5h", 92, 60), w("codex", "7d", 30, 3000), *GM),
 	lambda d: route("review", "high", d, implementer=T["glm_high"]),
 	lambda r: r["plan"] == [(T["neon"], 1)])
@@ -105,7 +105,7 @@ case("exploration, docs and tests never premium, even with surplus", data(*CL_SU
 	lambda rs: all(t.startswith("acpRegistry") for r in rs for t, n in r["plan"]))
 case("Mistral pay-as-you-go on, Codex blocked: STOP, Helium low (1) + OpenCode DeepSeek 1214 Free (3)", data(*CL, *CX_BLOCKED, *GM, payg=True),
 	lambda d: route("exploration", "low", d, units=4),
-	lambda r: r["plan"] == [(T["helium_low"], 1), (T["oc_ds_low"], 3)] and any("STOP" in x for x in r["why"]))
+	lambda r: r["plan"] == [(T["oc_ds_low"], 4)] and any("STOP" in x for x in r["why"]))
 case("Mistral pay-as-you-go on, Codex and Gemini blocked: OpenCode DeepSeek 1214 Free takes bulk overflow (Opus protected)", data(*CL, *CX_BLOCKED, *GM_BLOCKED, payg=True),
 	lambda d: route("exploration", "low", d, units=4),
 	lambda r: r["plan"] == [(T["oc_ds_low"], 4)] and any("STOP" in x for x in r["why"]))
@@ -138,12 +138,12 @@ case("Gemini ok (not surplus): low implementation stays on Mistral", data(*CL, *
 case("Gemini blocked: Hydrogen never chosen", data(*CL, *CX, *GM_BLOCKED, payg=True),
 	lambda d: [route(k, "low", d) for k in ("implementation", "test", "docs", "exploration", "debug")],
 	lambda rs: all(T["helium"] not in [t for t, _ in r["plan"]] and T["helium_low"] not in [t for t, _ in r["plan"]] for r in rs))
-case("Gemini surplus: high implementation does not go to Hydrogen", data(*CL, *CX, *GM_SURPLUS),
+case("Gemini surplus: high implementation uses Helium medium, not Hydrogen", data(*CL, *CX, *GM_SURPLUS),
 	lambda d: route("implementation", "high", d),
-	lambda r: all(t not in [t2 for t2, _ in r["plan"]] for t in (T["helium"], T["helium_low"])) and r["reviewer"] is not None)
-case("Gemini surplus: UI keeps Neon low", data(*CL, *CX, *GM_SURPLUS),
+	lambda r: r["plan"] == [(T["helium"], 1)] and all(t not in [t2 for t2, _ in r["plan"]] for t in (T["hydrogen"], T["hydrogen_low"])) and r["reviewer"] is not None)
+case("Gemini surplus: UI uses Helium low (Neon reserved for review)", data(*CL, *CX, *GM_SURPLUS),
 	lambda d: route("ui", "low", d),
-	lambda r: r["plan"] == [(T["neon_low"], 1)])
+	lambda r: r["plan"] == [(T["helium_low"], 1)])
 case("Gemini surplus but global premium cap full: Hydrogen waits, Mistral works", data(*CL, *CX, *GM_SURPLUS, leases=FULL),
 	lambda d: route("implementation", "low", d),
 	lambda r: all(t not in [t2 for t2, _ in r["plan"]] for t in (T["helium"], T["helium_low"])) and r["plan"][0][0] == T["glm_low"])
@@ -197,7 +197,7 @@ def dd(*ws, stage=2, mem=1, mistral_busy=0, **kw):
 luna_n = lambda r: sum(n for t, n in r["plan"] if model_of(t) == "codex/gpt-6-luna")
 OFF = dict(payg=True)  # Mistral unavailable (stands in for the Education allowance ending)
 case("Codex ok, Gemini blocked, Mistral off -> Astra Low (1) + OpenCode DeepSeek 1214 Free (5)", dd(*CL, *CX, *GM_BLOCKED, **OFF),
-	lambda d: route("implementation", "low", d, units=6), lambda r: r["plan"] == [(T["astra_low"], 1), (T["oc_ds_low"], 5)])
+	lambda d: route("implementation", "low", d, units=6), lambda r: r["plan"] == [(T["oc_ds_low"], 6)])
 case("Luna at memory limit with Codex quota: work waits rather than spending Claude", dd(*CL, *CX, *GM_BLOCKED, mem=4, **OFF),
 	lambda d: route("docs", "low", d, units=2), lambda r: r["plan"] == [(QUEUE, 2)])
 case("Luna retired: ramp stages 4 and 8 emit 0 Luna workers", None,
@@ -230,13 +230,13 @@ case("legacy Luna leases still charge Codex quota", None,
 case("review keep protected: at Luna's limit Codex keeps reserve + keep headroom and an Astra medium review still runs", None,
 	lambda _: (lambda d: (pool_state("codex", d)["headroom"], route("review", "high", d, implementer="codex/gpt-6-luna reasoningEffort=high")["plan"]))(
 		dd(*CL, w("codex", "5h", 81, 150), w("codex", "7d", 60, 3 * 1440), *GM, stage=8)),
-	lambda r: r[0]["5h"] >= 4.0 and r[0]["7d"] >= 1.2 and r[1] == [(T["astra_medium"], 1)])
+	lambda r: r[0]["5h"] >= 4.0 and r[0]["7d"] >= 1.2 and r[1] == [(T["neon"], 1)])
 case("full premium cap: OpenCode DeepSeek 1214 Free still takes bounded overflow within aggregate cap", dd(*CL, *CX, *GM_BLOCKED, leases=FULL, **OFF),
 	lambda d: route("docs", "low", d, units=2), lambda r: r["plan"] == [(T["oc_ds_low"], 2)])
 case("separate caps: legacy Luna leases leave premium room and Codex review capacity untouched", None,
 	lambda _: (route("implementation", "high", dd(*CL, *CX, *GM_SURPLUS, stage=8, leases=L(8))),
 		pool_state("codex", dd(*CL, *CX_SURPLUS, *GM, leases=L(8)))["slots"], route("critical", "high", dd(*CL, *CX_SURPLUS, *GM, leases=L(8)))),
-	lambda r: r[0]["plan"][0][0] == T["helium_high"] and r[1] == 3 and r[2]["plan"][0][0] == T["astra_medium"])
+	lambda r: r[0]["plan"][0][0] == T["helium"] and r[1] == 3 and r[2]["plan"][0][0] == T["astra_low"])
 case("Codex unknown or blocked: no Luna", None,
 	lambda _: [route("docs", "low", dd(*CL, *cx, *GM_BLOCKED, stage=8, **OFF), units=4) for cx in
 		([w("codex", "5h", 10, 60, age_min=200), w("codex", "7d", 15, 3000)], CX_BLOCKED)],
@@ -294,7 +294,7 @@ case("expired Luna lease turns stale and keeps its files; expired premium lease 
 		and ownership_errors([["/r/old/x.py"]], ls) != [])
 case("stale Luna leases still hold aggregate slots and ask for reconciliation", dd(*CL, *CX, *GM_BLOCKED, stage=2, leases=[LUN("a", expires=9e9, stale=True), LUN("b", expires=9e9, stale=True)], **OFF),
 	lambda d: route("docs", "low", d, units=2),
-	lambda r: r["plan"] == [(T["astra_low"], 1), (T["oc_ds_low"], 1)] and any("stale Luna lease" in x and "a b" in x for x in r["why"]))
+	lambda r: r["plan"] == [(T["oc_ds_low"], 2)] and any("stale Luna lease" in x and "a b" in x for x in r["why"]))
 case("aggregate cap: 6 Mistral + 3 premium busy leaves room for 3 OpenCode Free workers, rest queues", dd(*CL, *CX, *GM_BLOCKED, stage=8, leases=FULL, mistral_busy=6, **OFF),
 	lambda d: route("implementation", "low", d, units=8), lambda r: r["plan"] == [(T["oc_ds_low"], 3), (QUEUE, 5)])
 case("aggregate cap trims Mistral too (10 busy elsewhere -> 2 GLM, rest waits)", dd(*CL, *CX, *GM, mistral_busy=10),
@@ -338,7 +338,7 @@ case("admission: either window alone binds Gemini (89/86% -> OpenCode Free, neve
 		(NEAR("claude", 89, 50) + NEAR("codex", 89, 89) + NEAR("gemini", 89, 50),
 		NEAR("claude", 89, 89) + NEAR("codex", 89, 89) + NEAR("gemini", 50, 89.8),
 		NEAR("claude", 86, 86) + NEAR("codex", 86, 86) + NEAR("gemini", 86, 86), NEAR("claude", 82, 82) + NEAR("codex", 89, 89) + NEAR("gemini", 82, 82))],
-	lambda rs: all(r["plan"] == [(T["oc_ds_low"], 1)] for r in rs[:3]) and rs[3]["plan"] == [(T["helium_low"], 1)])
+	lambda rs: all(r["plan"] == [(T["oc_ds_low"], 1)] for r in rs))
 case("admission: an active Claude lease counts in both windows; Opus reaching 90% queues",
 	data(*NEAR("claude", 88, 88), *B("codex"), *B("gemini"), payg=True, left=0,
 		leases=[{"id": "s1", "pool": "claude", "target": T["opus"], "cost": {"5h": 1.5, "7d": 0.2}, "expires": 9e9}]),

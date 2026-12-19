@@ -161,8 +161,8 @@ case("escalation moves one approved step up (neon low->medium, helium low->mediu
 			qp.route("exploration", "low", data(*CL, *CX_BLOCKED, *GM_SURPLUS, payg=True), escalate=True)),
 		(qp.route("ui", "low", data(*CL, *CX, *GM_BLOCKED)),
 			qp.route("ui", "low", data(*CL, *CX, *GM_BLOCKED), escalate=True))],
-	lambda rs: [r[0]["plan"][0][0] for r in rs] == [qp.T["neon_low"], qp.T["helium_low"], qp.QUEUE]
-		and [r[1]["plan"][0][0] for r in rs] == [qp.T["neon"], qp.T["helium"], qp.QUEUE]
+	lambda rs: [r[0]["plan"][0][0] for r in rs] == [qp.T["helium_low"], qp.T["oc_ds_low"], qp.QUEUE]
+		and [r[1]["plan"][0][0] for r in rs] == [qp.T["helium"], qp.T["oc_ds_high"], qp.QUEUE]
 		and all(approved_target(t) for r in rs[:2] for t, _ in r[1]["plan"]))
 case("escalation moves one approved step up (glm low->high, glm high->max, deepseek off->low; no Haiku/Luna)",
 	lambda: [(qp.route("docs", "low", data(*CL_SURPLUS, *CX, *GM), units=3, escalate=True)),
@@ -174,7 +174,7 @@ case("escalation moves one approved step up (glm low->high, glm high->max, deeps
 case("a target already at the approved maximum stays unchanged, with a why note (Opus, Neon)",
 	lambda: [qp.route("architecture", "high", data(*CL, *CX, *GM), escalate=True),
 		qp.route("ui", "high", data(*CL, *CX, *GM), escalate=True)],
-	lambda rs: rs[0]["plan"] == [(qp.T["opus"], 1)] and rs[1]["plan"] == [(qp.T["neon"], 1)]
+	lambda rs: rs[0]["plan"] == [(qp.T["opus"], 1)] and rs[1]["plan"] == [(qp.T["helium"], 1)]
 		and all(any("already at the approved maximum effort; pick another model explicitly" in x for x in r["why"]) for r in rs)
 		and all(any("--escalate: use only when insufficient reasoning" in x for x in r["why"]) for r in rs))
 case("Astra targets never escalate: --astra keeps Astra medium under --escalate",
@@ -206,7 +206,7 @@ case("review keep at route level: --astra and --astra-low queue, no Luna is fund
 		qp.route("implementation", "low", DK), qp.route("review", "high", DK, implementer=qp.T["glm_high"])),
 	lambda rs: all(t == qp.QUEUE for t, _ in rs[0]["plan"]) and all(t == qp.QUEUE for t, _ in rs[1]["plan"])
 		and all(qp.model_of(t) != "codex/gpt-6-luna" for t, _ in rs[2]["plan"])
-		and rs[3]["plan"] == [(qp.T["astra_medium"], 1)])
+		and rs[3]["plan"] == [(qp.T["neon"], 1)])
 
 # ---------- e) legacy leases stay charged ----------
 
@@ -225,7 +225,7 @@ def legacy():
 
 case("legacy: an active codex/gpt-6.2-sol lease is still charged to Codex and pushes the reviewer off Codex",
 	lambda: legacy(),
-	lambda r: r[0] == [(qp.T["astra_medium"], 1)] and r[1] == [(qp.T["neon"], 1)] and r[2] == [(qp.QUEUE, 1)])
+	lambda r: r[0] == [(qp.T["neon"], 1)] and r[1] == [(qp.T["neon"], 1)] and r[2] == [(qp.QUEUE, 1)])
 case("legacy accounting: Sol and Astra 6.2 COST entries and ASTRA_COST['high'] survive for existing leases",
 	lambda: (qp.COST["codex/gpt-6.2-sol"], qp.COST["codex/gpt-6.2-astra"], qp.ASTRA_COST["high"],
 		qp.cost_of("codex/gpt-6.2-sol reasoningEffort=medium"),

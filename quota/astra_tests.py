@@ -102,9 +102,9 @@ case("lease cost per worker is 3/0.9 and 4/1.2 pp on the Codex pool; a legacy hi
 	lambda: [(k, qp.lease_plan([(qp.T[k], 1)])[0]) for k in TIERS]
 		+ [qp.cost_of("codex/gpt-6.3-astra reasoningEffort=high serviceTier=default")],
 	lambda ls: all(l["cost"] == TIERS[k][1] and l["pool"] == "codex" for k, l in ls[:2]) and ls[2] == LEGACY_HIGH)
-case("automatic astra_low: low work picks Astra Low automatically (Codex surplus, Mistral off)",
+case("Mistral off: bulk low work uses OpenCode DeepSeek 1214 Free first; low debug uses Astra Low",
 	lambda: [qp.route(k, "low", dd(*CL, *CX_SURPLUS, *GM_BLOCKED, **OFF)) for k in ("implementation", "exploration", "test", "debug")],
-	lambda rs: all(r["plan"] == [(qp.T["astra_low"], 1)] for r in rs))
+	lambda rs: [r["plan"] for r in rs] == [[(qp.T["oc_ds_low"], 1)]] * 3 + [[(qp.T["astra_low"], 1)]])
 
 # ---------- selection ----------
 
@@ -116,7 +116,7 @@ case("docs, test, ui, critical and every high-complexity kind dispatch no Astra 
 		(("docs", "low"), ("test", "low"), ("ui", "low"), ("critical", "low"), ("architecture", "low"),
 			("implementation", "high"), ("debug", "high"), ("exploration", "high"))],
 	lambda rs: all(not any(ASTRA in t for t, _ in r["plan"]) for r in rs)
-		and all((not isinstance(v, str)) or ASTRA not in v or v == qp.T["astra_medium"]
+		and all((not isinstance(v, str)) or ASTRA not in v or v in (qp.T["astra_low"], qp.T["astra_medium"])
 			for r in rs for v in (r.get("reviewer"), r.get("shadow_reviewer"))))
 case("one Astra worker, the rest of the batch queues",
 	lambda: qp.route("implementation", "low", dd(*CL, *CX_SURPLUS, *GM_BLOCKED, **OFF), units=4, astra_low=True),

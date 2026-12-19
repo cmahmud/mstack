@@ -1,107 +1,486 @@
 {
   "AGENTS.global.md": [
-    [3, 2, 1, 2, "f39cce0ad4c6ce6d404a81e0552dc5a3bac71cd1d6ad79fd1d64691024ec8876", "Edit `~/.config/mstack/AGENTS.global.md` for coordinator rules. Sync worker rules separately if Vibe is configured. Project rules add to this and win on conflict, except quota, pay-as-you-go, security, and authorization rules (projects may tighten, never loosen).\n"],
-    [9, 2, 1, 2, "5d336d2f175595b16a30aae226df7e5946f36bb94ac96ba11e33da820bffc335", "- **Independent review:** Run `quota_policy.py route review high --implementer <model-id>` for substantial changes, high-risk logic, and milestones (skip trivial edits; max 2 rounds). A model that materially implemented a change never reviews it (even in a fresh session). `PASS` with no findings is valid.\n"],
-    [19, 2, 1, 2, "7ee272a62f7ff2b76574fcc4412211d36cd201caf8ffe050051c6073de674ab3", "- **Preserve Opus & delegate aggressively:** Opus `medium` is strictly for planning, architecture, decomposition, and final decisions—never burn Opus turns reading large codebases, exploring, writing boilerplate, debugging, or reviewing. Delegate every non-trivial research, exploration, implementation, debugging, test, docs, and review task across your other pools (`codex`, Gemini `Neon`/`Helium`, Mistral API, OpenCode Free) via `route <kind>` (or scripts for deterministic work). Execute directly only trivial edits, tightly coupled decisions, or live-state steps (state which).\n"],
-    [23, 2, 1, 2, "aa9200917336629cac90855701f5017be32950d11a93e37d13521cc00cc3a0fe", "- **Orchestration:** T3 `delegate_task` only.\n"],
-    [26, 2, 1, 2, "3ff323ec0df9d1063497383a3417b710cbb04300ebd13c5e377c9f3ccf3d3837", "<!-- BEGIN quota-policy -->\n"],
-    [30, 2, 4, 2, "39ab03e02c47c9d9293fc5395662119a243a6a6d33c337c8b757fe3f76bc0e3c", "- Use one account per provider. Verify the routed model and effort against T3 capabilities before dispatch.\n- **Pools & caps:** Claude (`Opus` only), Codex (`Astra` only), Gemini (`Neon`, `Helium`). `unknown` = max 1 premium child; `surplus` = up to 3 (reserves stay). Aggregate cap = 12 (halved on memory warning, 0 on critical).\n- **Approved automatic roster (always name effort explicitly):** Opus 5.5 `medium` as planner/orchestrator only, never a worker or reviewer (**never** Opus `high` or above); Astra 6.3 `low|medium` (primary Codex workhorse); Neon `low|medium`; Helium `low|medium|high`; GLM 5.3, Mistral DeepSeek Flash, & `opencode/deepseek-v4.1-flash-free` (`variant=low|high`). Off automatic routing: Opus `high`+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon/Hydrogen, higher efforts, `serviceTier=priority`, Antigravity Claude/GPT, Codex credits. `--escalate` (one step) is for reasoning failures only.\n- **Details:** See `~/.config/mstack/quota/README.md` for configuration and usage.\n"],
-    [36, 2, 1, 2, "75466fb8f4371ac7eb52f530fc389764fd6f3cc8df3ff6fa04010021bec9aa00", "<!-- BEGIN mistral-allowance -->\n"],
-    [42, 2, 1, 2, "d455c1140d1f5a3950b52c56c3fcae4a8e099d25101b03796882e571f72f3e15", "- **Budget & pacing:** Use your plan’s reported monthly allowances; **PAYG stays off on both**. Before Mistral batches, run `python3 ~/.config/mstack/mistral-burn/mistral_pace.py --reserve <N>` (`--user-directed` for user asks; `--override` only with user approval) and `~/.local/share/uv/tools/mistral-vibe/bin/python -I ~/.config/mstack/mistral-burn/status.py`; obey `REDUCE`/`STOP` and `status.py --release <id>`.\n"]
+    [
+      3,
+      2,
+      1,
+      2,
+      "f39cce0ad4c6ce6d404a81e0552dc5a3bac71cd1d6ad79fd1d64691024ec8876",
+      "Edit `~/.config/mstack/AGENTS.global.md` for coordinator rules. Sync worker rules separately if Vibe is configured. Project rules add to this and win on conflict, except quota, pay-as-you-go, security, and authorization rules (projects may tighten, never loosen).\n"
+    ],
+    [
+      9,
+      2,
+      1,
+      2,
+      "5d336d2f175595b16a30aae226df7e5946f36bb94ac96ba11e33da820bffc335",
+      "- **Independent review:** Run `quota_policy.py route review high --implementer <model-id>` for substantial changes, high-risk logic, and milestones (skip trivial edits; max 2 rounds). A model that materially implemented a change never reviews it (even in a fresh session). `PASS` with no findings is valid.\n"
+    ],
+    [
+      19,
+      2,
+      1,
+      2,
+      "af2d457d3d0a507bcf996499476a774f55f660c3424df1471caab33a242e542f",
+      "- **Preserve Opus & delegate aggressively:** Opus `medium` is strictly for planning, architecture, decomposition, and final decisions\u2014ignore T3's generic \"Ordinary coding tasks need no T3 tools\" default when running on Opus. Always route through `quota_policy.py route <kind>`, announce the routed model, and visibly delegate code edits, research, debugging, tests, and reviews via `delegate_task` (`codex`, Gemini `Helium`/`Neon`/`Hydrogen`, Mistral API, OpenCode Free). A `PreToolUse` hook blocks direct code edits by Opus; only planning/markdown docs and explicit user-approved overrides run directly.\n"
+    ],
+    [
+      23,
+      2,
+      1,
+      2,
+      "aa9200917336629cac90855701f5017be32950d11a93e37d13521cc00cc3a0fe",
+      "- **Orchestration:** T3 `delegate_task` only.\n"
+    ],
+    [
+      26,
+      2,
+      1,
+      2,
+      "3ff323ec0df9d1063497383a3417b710cbb04300ebd13c5e377c9f3ccf3d3837",
+      "<!-- BEGIN quota-policy -->\n"
+    ],
+    [
+      30,
+      2,
+      4,
+      2,
+      "27781bdfb9278f9c4c643b3aec95e5a56864b74ac4526e128b492d2582f1d4fb",
+      "- Use one account per provider. Verify the routed model and effort against T3 capabilities before dispatch.\n- **Pools & caps:** Claude (`Opus` only), Codex (`Astra` only), Gemini (`Neon`, `Helium`, `Hydrogen`). `unknown` = max 1 premium child; `surplus` = up to 3 (reserves stay). Aggregate cap = 12 (halved on memory warning, 0 on critical).\n- **Approved automatic roster (always name effort explicitly):** Opus 5.5 `medium` as planner/orchestrator only, never a worker or reviewer (**never** Opus `high` or above); Astra 6.3 `low` (default Codex workhorse) & `medium` (explicit `--astra` / escalation only); Neon `low|medium`; Helium `low|medium`; Hydrogen `low|medium`; GLM 5.3, Mistral DeepSeek Flash, & `opencode/deepseek-v4.1-flash-free` (`variant=low|high`). Off automatic routing: Opus `high`+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon, higher efforts, `serviceTier=priority`, Antigravity Claude/GPT, Codex credits. `--escalate` (one step) is for reasoning failures only.\n- **Details:** See `~/.config/mstack/quota/README.md` for configuration and usage.\n"
+    ],
+    [
+      36,
+      2,
+      1,
+      2,
+      "75466fb8f4371ac7eb52f530fc389764fd6f3cc8df3ff6fa04010021bec9aa00",
+      "<!-- BEGIN mistral-allowance -->\n"
+    ],
+    [
+      42,
+      2,
+      1,
+      2,
+      "993c81faab0a3a54439c3f0dc1d865e560450a17e857f22e4b0fe0502ababf9a",
+      "- **Budget & pacing:** Use your plan\u2019s reported monthly allowances; **PAYG stays off on both**. Before Mistral batches, run `python3 ~/.config/mstack/mistral-burn/mistral_pace.py --reserve <N>` (`--user-directed` for user asks; `--override` only with user approval) and `~/.local/share/uv/tools/mistral-vibe/bin/python -I ~/.config/mstack/mistral-burn/status.py`; obey `REDUCE`/`STOP` and `status.py --release <id>`.\n"
+    ]
   ],
-  "AGENTS.worker.md": [
-
-  ],
+  "AGENTS.worker.md": [],
   "mistral-allowance.py": [
-    [197, 2, 1, 2, "93ff4b5466287031420a678872af97d35bbb751d9c9d8d6b3deb321825186f57", "        if self.headers.get(\"Host\") != \"localhost:47861\":\n"],
-    [229, 2, 1, 2, "31632c507f5616cab2e7794faf208d28c01604f9d403c8e7973a9f3b7786ce3b", "    with ThreadingHTTPServer((\"localhost\", 47861), Handler) as server:\n"]
+    [
+      197,
+      2,
+      1,
+      2,
+      "93ff4b5466287031420a678872af97d35bbb751d9c9d8d6b3deb321825186f57",
+      "        if self.headers.get(\"Host\") != \"localhost:47861\":\n"
+    ],
+    [
+      229,
+      2,
+      1,
+      2,
+      "31632c507f5616cab2e7794faf208d28c01604f9d403c8e7973a9f3b7786ce3b",
+      "    with ThreadingHTTPServer((\"localhost\", 47861), Handler) as server:\n"
+    ]
   ],
   "mistral-burn/mistral_pace.py": [
-    [4, 2, 1, 2, "a513d9cb342cda93839f0a499a24cc9c21936787ccf66bad06c864b95c19e368", "Allowance data comes from the authoritative snapshot that mistral-allowance.py refreshes\n"]
+    [
+      4,
+      2,
+      1,
+      2,
+      "a513d9cb342cda93839f0a499a24cc9c21936787ccf66bad06c864b95c19e368",
+      "Allowance data comes from the authoritative snapshot that mistral-allowance.py refreshes\n"
+    ]
   ],
   "mistral-burn/status.py": [
-    [227, 2, 1, 2, "7430e4881d066d224d5061abcd89fedd4b371a3ec44a15a25b4de0abbd230b6b", "\t\tqd = qp.gather(refresh=True)\n"],
-    [235, 2, 5, 2, "925902fcf11aca3f613de95b8b4d9f302e59da7cb47374b2141d492e9d364231", ""]
+    [
+      227,
+      2,
+      1,
+      2,
+      "7430e4881d066d224d5061abcd89fedd4b371a3ec44a15a25b4de0abbd230b6b",
+      "\t\tqd = qp.gather(refresh=True)\n"
+    ],
+    [
+      235,
+      2,
+      5,
+      2,
+      "925902fcf11aca3f613de95b8b4d9f302e59da7cb47374b2141d492e9d364231",
+      ""
+    ]
   ],
-  "mistral-burn/watchdog.py": [
-
-  ],
+  "mistral-burn/watchdog.py": [],
   "models.md": [
-    [1, 0, 1, 2, "3ab49e88f959e931ab7e564219a511e4a0e8dbc39544a9de0d8d76fae06dddad", "# mstack model configuration for T3. One line per role.\n"],
-    [4, 2, 1, 2, "c3336e06c27f7be570faa67784c15439d77282a29219dc409ce51675a11f0dab", "#   Primary eng / debug / review: GPT-6.3 Astra (medium & low)\n"],
-    [7, 2, 1, 2, "a5442e04c7f21299e9448114015314e0d07c9f877b1701474c2caee5d7d7aa6a", "#   Bulk / overflow:              pi/mistral-api/deepseek-v4-1-flash-1017 (high; payg=False)\n"],
-    [16, 2, 1, 2, "8a1722a7cf51ceda735226c103d4ac0898476c1b65e99df629d67093d004df28", "planning and architecture: claudeAgent/claude-opus-5-5 effort=medium\n"]
+    [
+      1,
+      0,
+      1,
+      2,
+      "a3407775f8ba6d06aea69596cd1aed4323658c2106e00d484873609e02f685fc",
+      "# mstack model configuration for T3. One line per role.\n"
+    ],
+    [
+      4,
+      2,
+      1,
+      2,
+      "e5d7a6c62a0c54f386d4243f07c26cebe98ed48f41ad56c041468f73bef78656",
+      "#   Primary eng / debug / review: GPT-6.3 Astra (low DEFAULT; medium via --astra / escalation only)\n"
+    ],
+    [
+      9,
+      2,
+      1,
+      2,
+      "94f6835c0efd92195ab77936b62c90c1970488e2d99452cd8817d320d794143c",
+      "#                                 or pi/mistral-api/deepseek-v4-1-flash-1017 (high; payg=False)\n"
+    ],
+    [
+      17,
+      2,
+      1,
+      2,
+      "933773435428b2c5c0034b01e8e0956828605b85e121d8efa466d979ee402260",
+      "planning and architecture: claudeAgent/claude-opus-5-5 effort=medium\n"
+    ]
   ],
   "playbooks/FRONTEND_PROFILE.md": [
-    [1, 0, 1, 2, "ec81cdb66326bbac76b75084167486c7a501ff51a1bb0c7030ed7b7397748fb2", "# Frontend design and verification\n"],
-    [3, 2, 27, 2, "1541b18bbbf2125825db95f038c70f5d39d25230ced541e59da626780040365e", "1. **Ownership**\n   - Route UI work through the quota policy. Choose a different model to review it.\n2. **Inputs**\n   - Read the project design guide and check existing patterns for tokens, type, spacing, motion and voice.\n3. **Primitives**\n   - Reuse existing accessible components.\n"],
-    [42, 2, 2, 2, "d3bc6575663f9181e0b6be7b8f070ed675e50feea63371de00cc69bd388b5f2f", "     MCP for traces, Lighthouse and the a11y tree.\n"],
-    [46, 2, 30, 0, "dd3f5edc58cff459deaf5e5ca9bc24fac91f9800c90a59bca361f7cc4e153004", ""]
+    [
+      1,
+      0,
+      1,
+      2,
+      "ec81cdb66326bbac76b75084167486c7a501ff51a1bb0c7030ed7b7397748fb2",
+      "# Frontend design and verification\n"
+    ],
+    [
+      3,
+      2,
+      27,
+      2,
+      "1541b18bbbf2125825db95f038c70f5d39d25230ced541e59da626780040365e",
+      "1. **Ownership**\n   - Route UI work through the quota policy. Choose a different model to review it.\n2. **Inputs**\n   - Read the project design guide and check existing patterns for tokens, type, spacing, motion and voice.\n3. **Primitives**\n   - Reuse existing accessible components.\n"
+    ],
+    [
+      42,
+      2,
+      2,
+      2,
+      "d3bc6575663f9181e0b6be7b8f070ed675e50feea63371de00cc69bd388b5f2f",
+      "     MCP for traces, Lighthouse and the a11y tree.\n"
+    ],
+    [
+      46,
+      2,
+      30,
+      0,
+      "dd3f5edc58cff459deaf5e5ca9bc24fac91f9800c90a59bca361f7cc4e153004",
+      ""
+    ]
   ],
   "playbooks/OUTCOME_WORKFLOWS.md": [
-    [3, 2, 4, 2, "495ef586896dc5a1d460735df24b47c934535aa421bd9cbef407bd3f500cdff5", ""],
-    [21, 2, 1, 2, "5256b103da6aa7e2d645da9445c6b1530de1830955853f536871d5f2c68f8251", "- **Routing.** Normal routing applies. Mistral workers go through `mistral_pace.py`. An independent model reviews substantial changes.\n"],
-    [23, 2, 2, 2, "d732b1d7bffc275e3b5fc495d98ac4cf4c621612047d2eceedcf28b7066e65f6", "- **Deterministic parts.** Measuring, test runs and evidence aggregation belong in scripts or a native T3 workflow.\n"],
-    [44, 2, 1, 2, "f3c17cfbb4dbcf792dabb0223c66075eb821507b3856977abff38b66c25fcc92", ""],
-    [82, 2, 1, 2, "c4d3516db82f6a3d2d57ee28743bf818f3bbde0c53990d61db566b0eec5292c3", "- **Reuse:** pstack `principle-subtract-before-you-add`, `deslop`, `thermo-nuclear-code-quality-review`; a separate model for review.\n"],
-    [99, 2, 1, 2, "ea80e72128e8f83ba8f7a73ee5bd2e809a8b33f8037dc1a9e844ae2d077ee417", ""],
-    [135, 2, 1, 2, "9b1e97357e92fb284ac9dd66aedd39bc70840be38dc11de23ebb8c5c329ed917", ""],
-    [150, 2, 2, 2, "73053117597513fa681c15cb54cfd88ab037f054d3ef139b150f60cd4d9bd4e8", "  its reproduction rate (n ≥ 5).\n"],
-    [163, 2, 5, 0, "8fe848263df52fd6c8ab35dc645d556611ff84bde1aac613b8a7c8ddcf9f1e23", "  - Payment idempotency is untouched unless separately planned and reviewed.\n- **Evidence:** Compare tap and screen counts on the same path. Include the sandbox receipt and UI test result.\n"]
+    [
+      3,
+      2,
+      4,
+      2,
+      "495ef586896dc5a1d460735df24b47c934535aa421bd9cbef407bd3f500cdff5",
+      ""
+    ],
+    [
+      21,
+      2,
+      1,
+      2,
+      "5256b103da6aa7e2d645da9445c6b1530de1830955853f536871d5f2c68f8251",
+      "- **Routing.** Normal routing applies. Mistral workers go through `mistral_pace.py`. An independent model reviews substantial changes.\n"
+    ],
+    [
+      23,
+      2,
+      2,
+      2,
+      "d732b1d7bffc275e3b5fc495d98ac4cf4c621612047d2eceedcf28b7066e65f6",
+      "- **Deterministic parts.** Measuring, test runs and evidence aggregation belong in scripts or a native T3 workflow.\n"
+    ],
+    [
+      44,
+      2,
+      1,
+      2,
+      "f3c17cfbb4dbcf792dabb0223c66075eb821507b3856977abff38b66c25fcc92",
+      ""
+    ],
+    [
+      82,
+      2,
+      1,
+      2,
+      "c4d3516db82f6a3d2d57ee28743bf818f3bbde0c53990d61db566b0eec5292c3",
+      "- **Reuse:** pstack `principle-subtract-before-you-add`, `deslop`, `thermo-nuclear-code-quality-review`; a separate model for review.\n"
+    ],
+    [
+      99,
+      2,
+      1,
+      2,
+      "ea80e72128e8f83ba8f7a73ee5bd2e809a8b33f8037dc1a9e844ae2d077ee417",
+      ""
+    ],
+    [
+      135,
+      2,
+      1,
+      2,
+      "9b1e97357e92fb284ac9dd66aedd39bc70840be38dc11de23ebb8c5c329ed917",
+      ""
+    ],
+    [
+      150,
+      2,
+      2,
+      2,
+      "73053117597513fa681c15cb54cfd88ab037f054d3ef139b150f60cd4d9bd4e8",
+      "  its reproduction rate (n \u2265 5).\n"
+    ],
+    [
+      163,
+      2,
+      5,
+      0,
+      "8fe848263df52fd6c8ab35dc645d556611ff84bde1aac613b8a7c8ddcf9f1e23",
+      "  - Payment idempotency is untouched unless separately planned and reviewed.\n- **Evidence:** Compare tap and screen counts on the same path. Include the sandbox receipt and UI test result.\n"
+    ]
   ],
   "playbooks/README.md": [
-    [17, 2, 3, 0, "9cc0e2aa6273901231274e98736215f6791977375c1efc98886ddfbbe4f68709", ""]
+    [
+      17,
+      2,
+      3,
+      0,
+      "9cc0e2aa6273901231274e98736215f6791977375c1efc98886ddfbbe4f68709",
+      ""
+    ]
   ],
-  "quota/astra_tests.py": [
-
-  ],
+  "quota/astra_tests.py": [],
   "quota/correction_tests.py": [
-    [5, 2, 0, 2, "912b6f6f53ede04949980abac8a0953c6cb27afa3aeafd24addc093fec3acc79", "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"]
+    [
+      5,
+      2,
+      0,
+      2,
+      "912b6f6f53ede04949980abac8a0953c6cb27afa3aeafd24addc093fec3acc79",
+      "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"
+    ]
   ],
-  "quota/dot_lane.json": [
-
-  ],
+  "quota/dot_lane.json": [],
   "quota/dot_lane_tests.py": [
-    [4, 2, 0, 2, "71863d858fa54c63b2221ea8ceaebc4895e4ae7a35833f0a663710b09d6b37d4", "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"]
+    [
+      4,
+      2,
+      0,
+      2,
+      "71863d858fa54c63b2221ea8ceaebc4895e4ae7a35833f0a663710b09d6b37d4",
+      "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"
+    ]
   ],
   "quota/identity_and_lease_tests.py": [
-    [4, 2, 0, 2, "8ff3c28033193cfda3e5b1bbade22e8dd802149eb6a24788a645978eff6ba753", "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"]
+    [
+      4,
+      2,
+      0,
+      2,
+      "8ff3c28033193cfda3e5b1bbade22e8dd802149eb6a24788a645978eff6ba753",
+      "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"
+    ]
   ],
-  "quota/observe.py": [
-
-  ],
-  "quota/observe_tests.py": [
-
-  ],
+  "quota/observe.py": [],
+  "quota/observe_tests.py": [],
   "quota/quota_policy.py": [
-    [8, 2, 1, 2, "eb51d31f34a612424d10f3bc0af96e701f7036b2c65135ac8f66f3b1efd73035", "  - Codex limits, refreshed via app-server for route/status when stale or missing.\n"],
-    [32, 2, 3, 2, "b9a170065e3fa519dc48361300a61b8ac5283644fd62404ab72d48630bc4e629", ""],
-    [203, 2, 1, 2, "01e3727564e6338aab13593cf6cc85f56f953bd35d955dc26bf4c3434b738417", "\treturn Path(env) if env else H / \".local/share/dot-acp-offline/supervised\"\n"],
-    [520, 2, 2, 2, "abe77ef5cad30e2dee44a77ca3421dfa50d349e9651b7e97ef9b6b902d3078df", "import select\nfrom datetime import datetime\nREFRESH_TIMEOUT = 4.0\nLOOKBACK_S = 8 * 86400\nWINDOW_MIN = {\"5h\": 300, \"7d\": 10080}\n\n\ndef _ts(s):\n\treturn datetime.fromisoformat(s.replace(\"Z\", \"+00:00\")).timestamp()\n\n\ndef _events(home, now):\n\tout = []\n\tfor f in glob.glob(str(home / \"sessions/*/*/*/*.jsonl\")) + glob.glob(str(home / \"archived_sessions/*.jsonl\")):\n\t\ttry:\n\t\t\tif os.path.getmtime(f) < now - LOOKBACK_S:\n\t\t\t\tcontinue\n\t\t\tfor line in open(f, errors=\"ignore\"):\n\t\t\t\tif '\"rate_limits\"' not in line:\n\t\t\t\t\tcontinue\n\t\t\t\te = json.loads(line)\n\t\t\t\trl = (e.get(\"payload\") or {}).get(\"rate_limits\")\n\t\t\t\tif rl and rl.get(\"limit_id\") in (None, \"codex\") and rl.get(\"primary\") and rl.get(\"secondary\"):\n\t\t\t\t\tout.append((_ts(e[\"timestamp\"]), rl))\n\t\texcept (OSError, ValueError, KeyError):\n\t\t\tcontinue\n\treturn sorted(out, key=lambda x: x[0])\n\n\ndef _burn(pts):\n\t\"\"\"pp/h between the first and last point, None with fewer than two points or no elapsed time.\"\"\"\n\tif len(pts) < 2 or pts[-1][0] <= pts[0][0]:\n\t\treturn None\n\treturn round((pts[-1][1] - pts[0][1]) / ((pts[-1][0] - pts[0][0]) / 3600), 3)\n\n\ndef _live_limits(home):\n\t\"\"\"One stdio exchange with a shared deadline. Never inherit API-key overrides.\"\"\"\n\tdeadline = time.monotonic() + REFRESH_TIMEOUT\n\tenv = {k: os.environ[k] for k in (\"HOME\", \"PATH\", \"TMPDIR\", \"LANG\") if k in os.environ}\n\tenv[\"CODEX_HOME\"] = str(home)\n\twith subprocess.Popen([\"codex\", \"app-server\", \"--listen\", \"stdio://\"], env=env, cwd=home,\n\t\t\tstdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:\n\t\tbuf = b\"\"\n\t\tdef send(msg):\n\t\t\tproc.stdin.write(json.dumps(msg).encode() + b\"\\n\")\n\t\t\tproc.stdin.flush()\n\n\t\tdef reply(request_id):\n\t\t\tnonlocal buf\n\t\t\twhile True:\n\t\t\t\tleft = deadline - time.monotonic()\n\t\t\t\tif left <= 0 or len(buf) > 1024 * 1024:\n\t\t\t\t\traise TimeoutError\n\t\t\t\tif b\"\\n\" not in buf:\n\t\t\t\t\tif not select.select([proc.stdout], [], [], left)[0]:\n\t\t\t\t\t\traise TimeoutError\n\t\t\t\t\tchunk = os.read(proc.stdout.fileno(), 65536)\n\t\t\t\t\tif not chunk:\n\t\t\t\t\t\traise EOFError\n\t\t\t\t\tbuf += chunk\n\t\t\t\t\tcontinue\n\t\t\t\tline, buf = buf.split(b\"\\n\", 1)\n\t\t\t\tmsg = json.loads(line)\n\t\t\t\tif msg.get(\"id\") == request_id:\n\t\t\t\t\tif \"error\" in msg or not isinstance(msg.get(\"result\"), dict):\n\t\t\t\t\t\traise ValueError(\"app-server RPC failed\")\n\t\t\t\t\treturn msg[\"result\"]\n\n\t\ttry:\n\t\t\tsend({\"id\": 1, \"method\": \"initialize\", \"params\": {\"clientInfo\": {\"name\": \"quota_policy\", \"version\": \"1\"}}})\n\t\t\treply(1)\n\t\t\tsend({\"method\": \"initialized\"})\n\t\t\tsend({\"id\": 2, \"method\": \"account/rateLimits/read\", \"params\": {}})\n\t\t\tresult = reply(2)\n\t\tfinally:\n\t\t\tproc.kill()  # Popen context waits and closes both pipes, including on timeout\n\trl = result[\"rateLimits\"]\n\tif rl.get(\"limitId\") != \"codex\":\n\t\traise ValueError(\"unexpected quota bucket\")\n\tout = {\"limit_id\": \"codex\", \"credits\": {\"has_credits\": (rl.get(\"credits\") or {}).get(\"hasCredits\")}}\n\tfor key in (\"primary\", \"secondary\"):\n\t\tr = rl[key]\n\t\tif any(type(r[k]) not in (int, float) for k in (\"usedPercent\", \"windowDurationMins\", \"resetsAt\")):\n\t\t\traise ValueError(\"invalid quota window\")\n\t\tout[key] = {\"used_percent\": r[\"usedPercent\"], \"window_minutes\": r[\"windowDurationMins\"], \"resets_at\": r[\"resetsAt\"]}\n\treturn out\n\n\ndef refresh_codex(home, now):\n\tev = _events(home, now)\n\tev.append((now, _live_limits(home)))\n\tat, rl = ev[-1]\n\tout = {}\n\tfor win, key in ((\"5h\", \"primary\"), (\"7d\", \"secondary\")):\n\t\tr = rl[key]\n\t\treset, used = r.get(\"resets_at\"), r.get(\"used_percent\")\n\t\twhy = []\n\t\tif rl.get(\"limit_id\") not in (None, \"codex\"):\n\t\t\twhy.append(\"not the codex limit\")\n\t\tif r.get(\"window_minutes\") != WINDOW_MIN[win]:\n\t\t\twhy.append(f\"window length {r.get('window_minutes')} min is not {WINDOW_MIN[win]}\")\n\t\tif not isinstance(used, (int, float)) or not (0 <= used <= 100):\n\t\t\twhy.append(\"value out of range\")\n\t\tif not isinstance(reset, (int, float)):\n\t\t\twhy.append(\"no reset time\")\n\t\telif not (now < reset <= now + WINDOW_S[win] + 600):\n\t\t\twhy.append(\"reset not inside one window\")\n\t\tif now - at > STALE_S[win]:\n\t\t\twhy.append(f\"reading is {(now - at) / 60:.0f} min old\")\n\t\tinactive = bool(not why and used == 0 and abs(reset - at - WINDOW_S[win]) <= 600)\n\t\tseries = [(t, e[key][\"used_percent\"]) for t, e in ev\n\t\t\tif isinstance(reset, (int, float)) and abs((e[key].get(\"resets_at\") or 0) - reset) <= 600 and t >= at - 86400]\n\t\trecent = [p for p in series if p[0] >= at - 3600]\n\t\tspan = series[-1][0] - series[0][0] if len(series) >= 2 else 0\n\t\tout[win] = {\"pool\": \"codex\", \"window\": win, \"used\": float(used) if isinstance(used, (int, float)) else 0.0,\n\t\t\t\"resets_at\": float(reset) if isinstance(reset, (int, float)) else None, \"observed_at\": at,\n\t\t\t\"source\": \"app-server:codex\", \"rate\": _burn(recent), \"rate_long\": _burn(series), \"history_s\": span,\n\t\t\t\"inactive\": inactive, \"verified\": not why, \"why_unverified\": why,\n\t\t\t\"paid_credits\": bool((rl.get(\"credits\") or {}).get(\"has_credits\"))}\n\tfor win, w in out.items():\n\t\tif w[\"inactive\"]:\n\t\t\tw[\"raw_resets_at\"], w[\"resets_at\"] = w[\"resets_at\"], now + WINDOW_S[win]\n\treturn out\n\n\ndef gather(now=None, labels=None, *, refresh=False):\n\trefresh = refresh and now is None and labels is None\n"],
-    [524, 2, 1, 2, "4967d0015948998b3f8e45e97edefe1e2a98f9374aba58604a067c0e942039bd", "\t\tpath = HERE / \"labels.json\"\n\t\tlabels = json.loads(path.read_text()) if path.exists() else {}\n"],
-    [527, 2, 1, 2, "3a9b219d819ad8af999b2f1b9e4fe4f2db06079b282651780590fba7495e668c", "\tif refresh and any(\n"],
-    [533, 2, 1, 2, "b2b19c2fb3efbc2bffae54ca44622d5c81a5f86e1c46c261f35e4532aa4eed6b", "\t\t\tprimary = refresh_codex(H / \".codex\", now)\n"],
-    [540, 2, 7, 2, "261272573a467ec188dd1cde6f873600b077723347ee1a2172e574cad6330a45", ""],
-    [560, 2, 1, 2, "dfa15c7202dc4912d70f0eda50272da915d6c0dfca0b52010bc75f048a7f1242", "\t\telif is_efficient(l) or l.get(\"target\", \"\") == T[\"astra_low\"] or l.get(\"pool\") == \"dot\":\n"],
-    [568, 2, 8, 2, "d157cf1e39eb2e618f20ea62d7ec775b50bdd131c0c65c8c60aa4ce46bac1202", "\tpool = \"codex\"\n\tnew_cx = [l for l in new if l[\"pool\"] == pool]\n\tif not new_cx:\n\t\treturn\n\tbusy = any(l[\"pool\"] == pool for l in active) or len(new_cx) > 1\n\tfor l in active + new_cx:\n\t\tif l[\"pool\"] == pool and is_efficient(l) and (l in active or busy):\n\t\t\tl.setdefault(\"meta\", {})[\"contaminated\"] = True\n"],
-    [659, 2, 60, 2, "48e26c46518e4c34c8393b942778df518b9624e32ee95d376252407e68fe3b7e", ""],
-    [778, 2, 1, 2, "b11d1ba325821b97b1855477e7c0cc251d2d74053dce365ab0f67d873c0e47a6", "def route(kind, complexity, data, units=1, implementer=\"\", mistral_free=6, astra=False, astra_low=False, escalate=False,\n"],
-    [829, 2, 1, 2, "2f48a60d814c31383dbcc67bc5cb18b1c69960b0e8280bcaa44012d6d9f58eb9", "\t\treserved for Opus planning, so if neither Gemini nor Codex can take it, queue.\"\"\"\n"],
-    [1130, 2, 2, 2, "dc2d2cbb749b01499378c60dfa16098f75d46a0fda549c03fdcf419a305a6e2c", ""],
-    [1234, 2, 1, 2, "c1b7e2320c70c15cf1cf4390df314db84c8636f9a1461fbf157c65b75c19f33b", "\t\t\t\tcxs = {\"codex\": g[\"pools\"].get(\"codex\", {}).get(\"5h\", {})}\n"],
-    [1255, 2, 1, 2, "52e8761c60c8ec92ab5125c4254e75bb7a810882449fb91e5e3f0cb55d90ef19", "\tdata = gather(refresh=__name__ == \"__main__\")\n"],
-    [1287, 2, 5, 2, "2da511dc66ff29613ed52b3c73745fbad63a2cc8a121352739bbc276d1342ddd", ""],
-    [1297, 2, 2, 2, "e1ea15c2e36adc5c3c1f2544d6e4bee96a9091acfa11cdb11eb56ec4ce818883", ""],
-    [1321, 2, 1, 2, "daa389613363a02a1a396a65d8830255a538038521eb008fab228a4451ec142f", "\t\t\t\t\tcx = data[\"pools\"].get(\"codex\", {}).get(\"5h\", {})\n"]
+    [
+      8,
+      2,
+      1,
+      2,
+      "eb51d31f34a612424d10f3bc0af96e701f7036b2c65135ac8f66f3b1efd73035",
+      "  - Codex limits, refreshed via app-server for route/status when stale or missing.\n"
+    ],
+    [
+      32,
+      2,
+      3,
+      2,
+      "b9a170065e3fa519dc48361300a61b8ac5283644fd62404ab72d48630bc4e629",
+      ""
+    ],
+    [
+      203,
+      2,
+      1,
+      2,
+      "01e3727564e6338aab13593cf6cc85f56f953bd35d955dc26bf4c3434b738417",
+      "\treturn Path(env) if env else H / \".local/share/dot-acp-offline/supervised\"\n"
+    ],
+    [
+      520,
+      2,
+      2,
+      2,
+      "abe77ef5cad30e2dee44a77ca3421dfa50d349e9651b7e97ef9b6b902d3078df",
+      "import select\nfrom datetime import datetime\nREFRESH_TIMEOUT = 4.0\nLOOKBACK_S = 8 * 86400\nWINDOW_MIN = {\"5h\": 300, \"7d\": 10080}\n\n\ndef _ts(s):\n\treturn datetime.fromisoformat(s.replace(\"Z\", \"+00:00\")).timestamp()\n\n\ndef _events(home, now):\n\tout = []\n\tfor f in glob.glob(str(home / \"sessions/*/*/*/*.jsonl\")) + glob.glob(str(home / \"archived_sessions/*.jsonl\")):\n\t\ttry:\n\t\t\tif os.path.getmtime(f) < now - LOOKBACK_S:\n\t\t\t\tcontinue\n\t\t\tfor line in open(f, errors=\"ignore\"):\n\t\t\t\tif '\"rate_limits\"' not in line:\n\t\t\t\t\tcontinue\n\t\t\t\te = json.loads(line)\n\t\t\t\trl = (e.get(\"payload\") or {}).get(\"rate_limits\")\n\t\t\t\tif rl and rl.get(\"limit_id\") in (None, \"codex\") and rl.get(\"primary\") and rl.get(\"secondary\"):\n\t\t\t\t\tout.append((_ts(e[\"timestamp\"]), rl))\n\t\texcept (OSError, ValueError, KeyError):\n\t\t\tcontinue\n\treturn sorted(out, key=lambda x: x[0])\n\n\ndef _burn(pts):\n\t\"\"\"pp/h between the first and last point, None with fewer than two points or no elapsed time.\"\"\"\n\tif len(pts) < 2 or pts[-1][0] <= pts[0][0]:\n\t\treturn None\n\treturn round((pts[-1][1] - pts[0][1]) / ((pts[-1][0] - pts[0][0]) / 3600), 3)\n\n\ndef _live_limits(home):\n\t\"\"\"One stdio exchange with a shared deadline. Never inherit API-key overrides.\"\"\"\n\tdeadline = time.monotonic() + REFRESH_TIMEOUT\n\tenv = {k: os.environ[k] for k in (\"HOME\", \"PATH\", \"TMPDIR\", \"LANG\") if k in os.environ}\n\tenv[\"CODEX_HOME\"] = str(home)\n\twith subprocess.Popen([\"codex\", \"app-server\", \"--listen\", \"stdio://\"], env=env, cwd=home,\n\t\t\tstdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:\n\t\tbuf = b\"\"\n\t\tdef send(msg):\n\t\t\tproc.stdin.write(json.dumps(msg).encode() + b\"\\n\")\n\t\t\tproc.stdin.flush()\n\n\t\tdef reply(request_id):\n\t\t\tnonlocal buf\n\t\t\twhile True:\n\t\t\t\tleft = deadline - time.monotonic()\n\t\t\t\tif left <= 0 or len(buf) > 1024 * 1024:\n\t\t\t\t\traise TimeoutError\n\t\t\t\tif b\"\\n\" not in buf:\n\t\t\t\t\tif not select.select([proc.stdout], [], [], left)[0]:\n\t\t\t\t\t\traise TimeoutError\n\t\t\t\t\tchunk = os.read(proc.stdout.fileno(), 65536)\n\t\t\t\t\tif not chunk:\n\t\t\t\t\t\traise EOFError\n\t\t\t\t\tbuf += chunk\n\t\t\t\t\tcontinue\n\t\t\t\tline, buf = buf.split(b\"\\n\", 1)\n\t\t\t\tmsg = json.loads(line)\n\t\t\t\tif msg.get(\"id\") == request_id:\n\t\t\t\t\tif \"error\" in msg or not isinstance(msg.get(\"result\"), dict):\n\t\t\t\t\t\traise ValueError(\"app-server RPC failed\")\n\t\t\t\t\treturn msg[\"result\"]\n\n\t\ttry:\n\t\t\tsend({\"id\": 1, \"method\": \"initialize\", \"params\": {\"clientInfo\": {\"name\": \"quota_policy\", \"version\": \"1\"}}})\n\t\t\treply(1)\n\t\t\tsend({\"method\": \"initialized\"})\n\t\t\tsend({\"id\": 2, \"method\": \"account/rateLimits/read\", \"params\": {}})\n\t\t\tresult = reply(2)\n\t\tfinally:\n\t\t\tproc.kill()  # Popen context waits and closes both pipes, including on timeout\n\trl = result[\"rateLimits\"]\n\tif rl.get(\"limitId\") != \"codex\":\n\t\traise ValueError(\"unexpected quota bucket\")\n\tout = {\"limit_id\": \"codex\", \"credits\": {\"has_credits\": (rl.get(\"credits\") or {}).get(\"hasCredits\")}}\n\tfor key in (\"primary\", \"secondary\"):\n\t\tr = rl[key]\n\t\tif any(type(r[k]) not in (int, float) for k in (\"usedPercent\", \"windowDurationMins\", \"resetsAt\")):\n\t\t\traise ValueError(\"invalid quota window\")\n\t\tout[key] = {\"used_percent\": r[\"usedPercent\"], \"window_minutes\": r[\"windowDurationMins\"], \"resets_at\": r[\"resetsAt\"]}\n\treturn out\n\n\ndef refresh_codex(home, now):\n\tev = _events(home, now)\n\tev.append((now, _live_limits(home)))\n\tat, rl = ev[-1]\n\tout = {}\n\tfor win, key in ((\"5h\", \"primary\"), (\"7d\", \"secondary\")):\n\t\tr = rl[key]\n\t\treset, used = r.get(\"resets_at\"), r.get(\"used_percent\")\n\t\twhy = []\n\t\tif rl.get(\"limit_id\") not in (None, \"codex\"):\n\t\t\twhy.append(\"not the codex limit\")\n\t\tif r.get(\"window_minutes\") != WINDOW_MIN[win]:\n\t\t\twhy.append(f\"window length {r.get('window_minutes')} min is not {WINDOW_MIN[win]}\")\n\t\tif not isinstance(used, (int, float)) or not (0 <= used <= 100):\n\t\t\twhy.append(\"value out of range\")\n\t\tif not isinstance(reset, (int, float)):\n\t\t\twhy.append(\"no reset time\")\n\t\telif not (now < reset <= now + WINDOW_S[win] + 600):\n\t\t\twhy.append(\"reset not inside one window\")\n\t\tif now - at > STALE_S[win]:\n\t\t\twhy.append(f\"reading is {(now - at) / 60:.0f} min old\")\n\t\tinactive = bool(not why and used == 0 and abs(reset - at - WINDOW_S[win]) <= 600)\n\t\tseries = [(t, e[key][\"used_percent\"]) for t, e in ev\n\t\t\tif isinstance(reset, (int, float)) and abs((e[key].get(\"resets_at\") or 0) - reset) <= 600 and t >= at - 86400]\n\t\trecent = [p for p in series if p[0] >= at - 3600]\n\t\tspan = series[-1][0] - series[0][0] if len(series) >= 2 else 0\n\t\tout[win] = {\"pool\": \"codex\", \"window\": win, \"used\": float(used) if isinstance(used, (int, float)) else 0.0,\n\t\t\t\"resets_at\": float(reset) if isinstance(reset, (int, float)) else None, \"observed_at\": at,\n\t\t\t\"source\": \"app-server:codex\", \"rate\": _burn(recent), \"rate_long\": _burn(series), \"history_s\": span,\n\t\t\t\"inactive\": inactive, \"verified\": not why, \"why_unverified\": why,\n\t\t\t\"paid_credits\": bool((rl.get(\"credits\") or {}).get(\"has_credits\"))}\n\tfor win, w in out.items():\n\t\tif w[\"inactive\"]:\n\t\t\tw[\"raw_resets_at\"], w[\"resets_at\"] = w[\"resets_at\"], now + WINDOW_S[win]\n\treturn out\n\n\ndef gather(now=None, labels=None, *, refresh=False):\n\trefresh = refresh and now is None and labels is None\n"
+    ],
+    [
+      524,
+      2,
+      1,
+      2,
+      "4967d0015948998b3f8e45e97edefe1e2a98f9374aba58604a067c0e942039bd",
+      "\t\tpath = HERE / \"labels.json\"\n\t\tlabels = json.loads(path.read_text()) if path.exists() else {}\n"
+    ],
+    [
+      527,
+      2,
+      1,
+      2,
+      "3a9b219d819ad8af999b2f1b9e4fe4f2db06079b282651780590fba7495e668c",
+      "\tif refresh and any(\n"
+    ],
+    [
+      533,
+      2,
+      1,
+      2,
+      "b2b19c2fb3efbc2bffae54ca44622d5c81a5f86e1c46c261f35e4532aa4eed6b",
+      "\t\t\tprimary = refresh_codex(H / \".codex\", now)\n"
+    ],
+    [
+      540,
+      2,
+      7,
+      2,
+      "261272573a467ec188dd1cde6f873600b077723347ee1a2172e574cad6330a45",
+      ""
+    ],
+    [
+      560,
+      2,
+      1,
+      2,
+      "dfa15c7202dc4912d70f0eda50272da915d6c0dfca0b52010bc75f048a7f1242",
+      "\t\telif is_efficient(l) or l.get(\"target\", \"\") == T[\"astra_low\"] or l.get(\"pool\") == \"dot\":\n"
+    ],
+    [
+      568,
+      2,
+      8,
+      2,
+      "d157cf1e39eb2e618f20ea62d7ec775b50bdd131c0c65c8c60aa4ce46bac1202",
+      "\tpool = \"codex\"\n\tnew_cx = [l for l in new if l[\"pool\"] == pool]\n\tif not new_cx:\n\t\treturn\n\tbusy = any(l[\"pool\"] == pool for l in active) or len(new_cx) > 1\n\tfor l in active + new_cx:\n\t\tif l[\"pool\"] == pool and is_efficient(l) and (l in active or busy):\n\t\t\tl.setdefault(\"meta\", {})[\"contaminated\"] = True\n"
+    ],
+    [
+      659,
+      2,
+      60,
+      2,
+      "48e26c46518e4c34c8393b942778df518b9624e32ee95d376252407e68fe3b7e",
+      ""
+    ],
+    [
+      778,
+      2,
+      1,
+      2,
+      "b11d1ba325821b97b1855477e7c0cc251d2d74053dce365ab0f67d873c0e47a6",
+      "def route(kind, complexity, data, units=1, implementer=\"\", mistral_free=6, astra=False, astra_low=False, escalate=False,\n"
+    ],
+    [
+      829,
+      2,
+      1,
+      2,
+      "2f48a60d814c31383dbcc67bc5cb18b1c69960b0e8280bcaa44012d6d9f58eb9",
+      "\t\treserved for Opus planning, so if neither Gemini nor Codex can take it, queue.\"\"\"\n"
+    ],
+    [
+      1130,
+      2,
+      2,
+      2,
+      "dc2d2cbb749b01499378c60dfa16098f75d46a0fda549c03fdcf419a305a6e2c",
+      ""
+    ],
+    [
+      1234,
+      2,
+      1,
+      2,
+      "c1b7e2320c70c15cf1cf4390df314db84c8636f9a1461fbf157c65b75c19f33b",
+      "\t\t\t\tcxs = {\"codex\": g[\"pools\"].get(\"codex\", {}).get(\"5h\", {})}\n"
+    ],
+    [
+      1255,
+      2,
+      1,
+      2,
+      "52e8761c60c8ec92ab5125c4254e75bb7a810882449fb91e5e3f0cb55d90ef19",
+      "\tdata = gather(refresh=__name__ == \"__main__\")\n"
+    ],
+    [
+      1287,
+      2,
+      5,
+      2,
+      "2da511dc66ff29613ed52b3c73745fbad63a2cc8a121352739bbc276d1342ddd",
+      ""
+    ],
+    [
+      1297,
+      2,
+      2,
+      2,
+      "e1ea15c2e36adc5c3c1f2544d6e4bee96a9091acfa11cdb11eb56ec4ce818883",
+      ""
+    ],
+    [
+      1321,
+      2,
+      1,
+      2,
+      "daa389613363a02a1a396a65d8830255a538038521eb008fab228a4451ec142f",
+      "\t\t\t\t\tcx = data[\"pools\"].get(\"codex\", {}).get(\"5h\", {})\n"
+    ]
   ],
-  "quota/roster_tests.py": [
-
-  ],
+  "quota/roster_tests.py": [],
   "quota/scenarios.py": [
-    [3, 2, 0, 2, "684e81561a53adc9d148f09c904acfd2221aca565a7ca1b1bc8c07639746f867", "from pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parent))\n"],
-    [305, 2, 1, 2, "0ebd01a55399c53db1f9791deb5ca893cf8f8fb8ccf0e6d297f9793495e1b09f", "# Admission checks, plus the unknown-Mistral-slot and blocked UI/Astra probes.\n"]
+    [
+      3,
+      2,
+      0,
+      2,
+      "684e81561a53adc9d148f09c904acfd2221aca565a7ca1b1bc8c07639746f867",
+      "from pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parent))\n"
+    ],
+    [
+      305,
+      2,
+      1,
+      2,
+      "0ebd01a55399c53db1f9791deb5ca893cf8f8fb8ccf0e6d297f9793495e1b09f",
+      "# Admission checks, plus the unknown-Mistral-slot and blocked UI/Astra probes.\n"
+    ]
   ],
-  "sync-vibe-rules.py": [
-
+  "sync-vibe-rules.py": [],
+  "hooks/opus_delegate_guard.py": [
+    [
+      30,
+      1,
+      1,
+      1,
+      "4498352c131a1065d529c362be1e1035581b24adb5822abaf8cc65f50e459f51",
+      "        \"state the routed model, and dispatch the edit via T3 `delegate_task` (Codex Astra, Gemini Helium/Neon/Hydrogen, \"\n"
+    ]
   ]
 }
