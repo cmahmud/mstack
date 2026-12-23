@@ -30,24 +30,54 @@ def normalize(text, private):
 def edit(name, text, changes):
     """Each edit fingerprints removed lines plus nearby context, without shipping private text."""
     lines = text.splitlines(True)
-    edits = []
+    edits, stale = [], []
     for row, before, size, after, digest, replacement in changes:
         width = before + size + after
         matches = [i + before for i in range(len(lines) - width + 1)
                    if hashlib.sha256("".join(lines[i:i + width]).encode()).hexdigest() == digest]
         if len(matches) != 1:
-            raise ValueError(f"{name} near original line {row}: missing or ambiguous export anchor")
-        edits.append((matches[0], size, replacement))
+            stale.append(row)
+        else:
+            edits.append((matches[0], size, replacement))
+    if stale:
+        rows = ", ".join(str(row) for row in stale)
+        raise ValueError(f"{name} near original line(s) {rows}: missing or ambiguous export anchor")
     for start, size, replacement in reversed(edits):
         lines[start:start + size] = [replacement]
     return "".join(lines)
 
 
-def build(source, skills, private, roblox_root):
+ASSETS = (
+    "roblox-plugin-dev/assets/SelectionReport.server.luau",
+    "gamedev/references/roblox-visual-pass.md",
+    "gamedev/references/first-10-minutes.md",
+)
+ROBLOX_FILES = ("check.sh", "rokit.toml", "smoke/default.project.json", "smoke/selene.toml",
+                "smoke/engine.luau", "smoke/negative.luau", "smoke/test.luau", "smoke/src/add.luau")
+
+
+def build(source, skills, private, roblox_root, only=None):
     files = {}
     # The manifest is an explicit allowlist. Never discover files in the source tree.
     manifest = json.loads((TOOLS / "edits.json").read_text())
+    names = list(manifest) + [f"skills/{skill}/SKILL.md" for skill in SKILLS]
+    names += ["skills/" + name for name in ASSETS]
+    names += [str(Path("tools/roblox-toolchain") / name) for name in ROBLOX_FILES]
+    names += list(TEMPLATES)
+    if only is None:
+        wanted = set(names)
+    else:
+        wanted = set()
+        for value in only:
+            matched = {name for name in names
+                       if name == value or (value.endswith("/") and name.startswith(value))}
+            if not matched:
+                raise ValueError(f"--only {value} matches no allowlisted export file")
+            wanted |= matched
+    stale = []
     for name, changes in manifest.items():
+        if name not in wanted:
+            continue
         text = normalize((source / name).read_text(), private)
         if name == "AGENTS.global.md":
             text = re.sub(r"<!-- BEGIN [^\n]+-->\n## Temporary:.*?<!-- END [^\n]+-->\n?", "", text, flags=re.S)
@@ -55,19 +85,33 @@ def build(source, skills, private, roblox_root):
         if name == "AGENTS.global.md" and "## Temporary:" in text.replace(
                 "## Temporary: Sonnet 5.6 worker (2x Claude usage)\n", "", 1):
             raise ValueError("unrecognized temporary section in coordinator rules")
-        files[name] = edit(name, text, changes)
+        try:
+            files[name] = edit(name, text, changes)
+        except ValueError as exc:
+            if only is not None:
+                raise
+            stale.append(str(exc))
     for skill in SKILLS:
-        name = f"{skill}/SKILL.md"
+        name = f"skills/{skill}/SKILL.md"
+        if name not in wanted:
+            continue
+        files[name] = normalize((skills / f"{skill}/SKILL.md").read_text(), private)
+    for name in ASSETS:
+        if "skills/" + name not in wanted:
+            continue
         files["skills/" + name] = normalize((skills / name).read_text(), private)
-    example = "roblox-plugin-dev/assets/SelectionReport.server.luau"
-    files["skills/" + example] = normalize((skills / example).read_text(), private)
     # Only the portable smoke fixture. Never export games, vault notes, binaries or vendor packages.
-    for name in ("check.sh", "rokit.toml", "smoke/default.project.json", "smoke/selene.toml",
-                 "smoke/engine.luau", "smoke/negative.luau", "smoke/test.luau", "smoke/src/add.luau"):
+    for name in ROBLOX_FILES:
         path = Path("tools/roblox-toolchain") / name
+        if str(path) not in wanted:
+            continue
         files[str(path)] = normalize((roblox_root / path).read_text(), private)
     for name, template in TEMPLATES.items():
-        files[name] = (TOOLS / "templates" / template).read_text()
+        if name in wanted:
+            files[name] = (TOOLS / "templates" / template).read_text()
+    if stale:
+        raise ValueError("stale export anchors in " + "; ".join(stale)
+                         + ". Review tools/edits.json; use --only PATH to export selected files.")
     return files
 
 
@@ -94,6 +138,8 @@ def main():
     parser.add_argument("--skills", type=Path, default=HOME / ".claude/skills")
     parser.add_argument("--roblox-root", type=Path, default=TOOLS.parent)
     parser.add_argument("--out", type=Path, default=TOOLS.parent)
+    parser.add_argument("--only", action="append",
+                        help="exact public path or directory prefix ending in /; repeatable")
     args = parser.parse_args()
     out = args.out.resolve()
     private = json.loads(PRIVATE.read_text())
@@ -103,7 +149,7 @@ def main():
     for src in (args.source.resolve(), args.skills.resolve(), PRIVATE.parent.resolve()):
         if out.is_relative_to(src) or src.is_relative_to(out):
             raise ValueError("output must be separate from all private sources")
-    files = build(args.source, args.skills, private, args.roblox_root)
+    files = build(args.source, args.skills, private, args.roblox_root, args.only)
     for name in files:
         path = out / name
         if path.resolve() != path or not path.is_relative_to(out) or ".." in Path(name).parts:
@@ -121,7 +167,8 @@ def main():
                                     env=env, capture_output=True, text=True)
             if result.returncode:
                 raise ValueError(f"{test.name} failed\n{result.stdout}\n{result.stderr}")
-            print(test.name, result.stdout.strip().splitlines()[-1])
+            last = (result.stdout.strip() or result.stderr.strip()).splitlines()[-1:]
+            print(test.name, last[0] if last else "passed")
         for name in files:
             (out / name).parent.mkdir(parents=True, exist_ok=True)
             (stage / name).replace(out / name)

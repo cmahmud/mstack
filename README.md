@@ -77,6 +77,7 @@ Keep literal substitutions in `~/.config/mstack-export/private.json` outside Git
 Run `python3 tools/export.py --source ~/.config/t3-pstack --skills ~/.claude/skills --out .` from this checkout. These are the defaults.
 Use only trusted sources since the exporter runs their tests. It stages files, scans for leaks and runs the suites before replacing generated files.
 Review the diff before publishing. If an anchor changes, update the matching edit in `tools/edits.json` after checking the source.
+To export only one file or directory, pass `--only` with an exact public path or a directory prefix ending in `/`, for example `python3 tools/export.py --only skills/gamedev/references/`. `--only` can be repeated to select several paths. This still applies the leak scan and safe-destination checks, and runs any selected `*_tests.py` files.
 Run `python3 tools/check_public.py` before publishing; it scans every committed file for private literals and leak patterns.
 
 ## Works well with
