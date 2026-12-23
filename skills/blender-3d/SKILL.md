@@ -1,0 +1,26 @@
+---
+name: blender-3d
+description: Router for 3D modeling, Blender scenes, materials, animation, game-engine export (Unity/Unreal/Godot), and fast headless GLB generation via forma-3d or Bob. Loads only the matching sub-skill from the 95-skill Blender pack on demand. Use when the task is making, editing, rendering, animating or exporting a 3D model or scene.
+disable-model-invocation: true
+---
+
+# Blender & 3D Asset Skills
+
+Full 95-skill pack installed at `~/.agents/skill-packs/blender-skills/<skill>/SKILL.md`.
+
+## How to use
+1. For end-to-end 3D pipelines (modeling -> materials -> optimization -> export), read `~/.agents/skill-packs/blender-skills/blender-director/SKILL.md` first.
+2. For focused tasks, read only the matching sub-skill's `SKILL.md` from `~/.agents/skill-packs/blender-skills/` (do not load all skills).
+3. For quick headless/programmatic `.glb` 3D assets without opening Blender, use `npx -y forma-3d eval --strict --out model.glb script.forma`.
+4. **Bob** (`github.com/Bndrwe/bob`, MIT, v1.0, single ~1 MB file, zero deps): agent-first 3D modeler + path tracer. Use for quick low-poly game props and kits (`group()` joint pivots, `join()` foliage, instanced GLBs ~70% smaller, batch variants in one call) and fast lighting/material preview renders. Pick: forma-3d for parametric/CAD shapes; Bob for game props and renders; Blender for rigged, UV-heavy, or final Roblox meshes. Vendor a pinned copy per project; don't install globally.
+
+## Asset spec (put in every game-asset brief)
+- **Scale and axes:** real size in target units, origin, forward and up axes.
+- **Budget:** max triangles, texture size and material count. For Roblox, check the current import limits in the official docs first; mobile sets the budget.
+- **Maps:** PBR base color, normal, roughness, metallic. Put scratches and engravings in the maps, not the geometry.
+- **Parts:** separate named objects for anything that moves, correct pivots, empties for attachment points.
+- **Output:** `.glb` or `.fbx` plus the `.blend`, and side and three-quarter renders beside the reference. Render, compare, fix the worst mismatch.
+- **Roblox lighting:** use Lighting, Atmosphere and `SurfaceAppearance`. Custom renderer features (SSGI, parallax occlusion, virtual texturing) are not available.
+
+## Available sub-skills (95)
+analog-found-footage-horror, animation, anime-style, apocalypse-worlds, archviz, asset-optimization, biome-worlds, blender-director, blender-modeler, body-horror-style, brutalist-mood, camera-cinematography, cartoon-style, character-archetypes, character-artist, chibi-style, cloth-sim, collision-proxy, comic-book-style, compositing, cosmic-eldritch-horror, cozy-wholesome-mood, creature-artist, dark-gritty-mood, dream-surreal-mood, dream-weirdcore-style, environment-artist, export-pipeline, fantasy-worlds, folk-horror-style, frutiger-aero-style, genre-action-combat, genre-card-party-idle, genre-metroidvania-roguelike, genre-narrative-vn, genre-open-world-sandbox, genre-puzzle-platformer, genre-racing-sports, genre-rpg, genre-shooter, genre-soulslike, genre-stealth, genre-strategy-sim, genre-survival, geometry-nodes, godot-export, hair-groom, hand-painted-style, hard-surface, hd-2d-style, historical-worlds, horror-style, indie-horror-aesthetics, isometric-style, lighting, liminal-space-style, lod-pipeline, lookdev, lowpoly-style, manga-style, mascot-puppet-horror, materials, meshy-3d, minimalist-style, neon-retrofuturism, noir-style, painterly-style, physics-sim, pixel-art-style, procedural-modeling, prop-artist, psx-horror-style, qa-review, realistic-style, rendering, retopology, retro-16bit-style, retro-8bit-style, rigging, scene-assembly, sci-fi-punk-worlds, sculpting, set-dressing, stop-motion-craft-style, stylized-style, texture-workflow, unity-export, unreal-export, uv-workflow, vector-style, vegetation-artist, vehicle-artist, vfx-fx, visual-console-eras, voxel-style

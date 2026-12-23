@@ -1,0 +1,4 @@
+{
+  "<five-hour-stream-id>": {"pool": "gemini", "window": "5h", "confirmed_by": ""},
+  "<weekly-stream-id>": {"pool": "gemini", "window": "7d", "confirmed_by": "", "weekly_reset_anchor": ""}
+}
