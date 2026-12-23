@@ -18,6 +18,8 @@ Activates only for game or 3D work. For a 3D model with no game involved, go str
 | Icons, thumbnails, store art | `~/.agents/skills/roblox-thumbnails/SKILL.md` |
 | 3D models, materials, rigs, export | `~/.agents/skills/blender-3d/SKILL.md` (Blender, forma-3d, Bob) |
 | Ready-made VFX | `~/.agents/skills/intelfy-vfx/SKILL.md` |
+| Make a Roblox game look better (lighting, atmosphere, materials, effects) | `~/.agents/skills/gamedev/references/roblox-visual-pass.md` |
+| Opening, tutorial, new players quitting, before paid ads | `~/.agents/skills/gamedev/references/first-10-minutes.md` |
 | Browser game planning (not Roblox) | `~/.agents/skills/game-studio/SKILL.md` |
 | Launch, social posts, community, trailers | `~/.agents/skills/marketing/SKILL.md` |
 | Design decisions, research log, evidence | `~/.agents/skills/obsidian-vault/SKILL.md` |
