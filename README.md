@@ -45,6 +45,18 @@ python3 -I quota/quota_policy.py route implementation low --units 1
 - `AGENTS.*.md`, `models.md` and `sync-vibe-rules.py` define roles and sync worker instructions.
 - `playbooks/` and `skills/` hold optional workflows.
 - `skill-groups.py` sorts skills behind five front doors (gamedev, design, research, coding, marketing) so agents see only the area they need; `--apply` turns it on, `--check` verifies, `--show NAME` brings one back; rerun `--apply` after updating a skill.
+- **Codex 0.176 or later hides skill descriptions by default**, so it sees only skill names and may miss the right front door. To show them again, add this to `~/.codex/config.toml` (and to each extra Codex home), then start a new thread:
+
+  ```toml
+  [features]
+  omit_skill_descriptions = false
+
+  # Only if descriptions are still cut short. The default is 2% of the context window, the maximum 10000.
+  [skills]
+  max_context_tokens = 8000
+  ```
+
+  This makes each new thread's prompt longer. Check the result with `codex debug prompt-input x`.
 - Run `tools/install-openai-skills.sh` with Python 3 and Codex’s bundled skill installer to add Game Studio (browser-game planning only), Playwright, Jupyter Notebook, Define Goal, Security Best Practices, Security Threat Model, CLI Creator, Playwright Interactive and Security Ownership Map. It also installs Plugin Eval and GitHub from the Codex openai-curated marketplace for the active profile. The script downloads pinned skill versions into `~/.agents/skills`, preserves existing installs and links the Playwright and notebook helpers into the active Codex profile.
 - Playwright Interactive uses the persistent Node REPL. The installer requires npm and installs Playwright 1.64.1 and headless Chromium separately from project dependencies. It adapts only the pinned original skill and preserves custom versions.
 
