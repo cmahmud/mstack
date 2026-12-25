@@ -20,6 +20,7 @@ Activates only for game or 3D work. For a 3D model with no game involved, go str
 | 3D models, materials, rigs, export | `~/.agents/skills/blender-3d/SKILL.md` (Blender, Sculta, Bob) |
 | Ready-made VFX | `~/.agents/skills/intelfy-vfx/SKILL.md` |
 | Free ready-made models, textures, 2D art, icons, sounds, music (licenses checked) | `~/.agents/skills/gamedev/references/free-game-art.md` |
+| New map or world, or a full redo (interview, moodboard, concept art, blueprint, grey box, build, critic) | `~/.agents/skills/gamedev/references/map-builder.md` |
 | Make a Roblox game look better (lighting, atmosphere, materials, effects) | `~/.agents/skills/gamedev/references/roblox-visual-pass.md` |
 | Polish mode, only when the user says "polish mode" (long visual pass, one hour by default) | `~/.agents/skills/gamedev/references/polish-mode.md` |
 | Opening, tutorial, new players quitting, before paid ads | `~/.agents/skills/gamedev/references/first-10-minutes.md` |

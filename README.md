@@ -48,6 +48,7 @@ python3 -I quota/quota_policy.py route implementation low --units 1
 - `hooks/opus_delegate_guard.py` stops Opus from editing code directly, so work goes to cheaper models. Type "use opus" in a thread to allow it there, and "use helium" or "use workers" to turn it off again. Turn the hook on the same way, with the matcher `Edit|Write|NotebookEdit`.
 - `python3 quota/quota_policy.py --help` lists the router options, and `leases` shows open and stale leases.
 - On zsh, add `setopt no_nomatch` to `~/.zshenv` so a file pattern with no match reaches the command instead of stopping it.
+- Ask for a new game map to start [the map builder](skills/gamedev/references/map-builder.md): interview, moodboard, concept art, blueprint, playable grey box, finished areas and a critic, with your OK at each stage.
 - Say "polish mode" to start [a long, picky visual pass](skills/gamedev/references/polish-mode.md) on work that matters. It stops after an hour unless you set another limit.
 - [`Prompts/`](Prompts/README.md) holds ten ready-to-paste prompts from Theo for improving a codebase.
 - `skill-groups.py` sorts skills behind five front doors (gamedev, design, research, coding, marketing) so agents see only the area they need; `--apply` turns it on, `--check` verifies, `--show NAME` brings one back; rerun `--apply` after updating a skill.
