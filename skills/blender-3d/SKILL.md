@@ -22,5 +22,14 @@ Full 95-skill pack installed at `~/.agents/skill-packs/blender-skills/<skill>/SK
 - **Output:** `.glb` or `.fbx` plus the `.blend`, and side and three-quarter renders beside the reference. Render, compare, fix the worst mismatch.
 - **Roblox lighting:** use Lighting, Atmosphere and `SurfaceAppearance`. Custom renderer features (SSGI, parallax occlusion, virtual texturing) are not available.
 
+## One render at a time
+Parallel renders share one GPU, so they finish no sooner and each holds its own memory. Before a Cycles render, take the machine-wide slot:
+
+1. `python3 ~/.agents/skills/blender-3d/render_slot.py acquire` prints an id. Exit 75 means another agent is rendering: do other work, then try again.
+2. Render. Group the cameras you need into one call. Send calls that don't need the images before the render, not queued behind it.
+3. `python3 ~/.agents/skills/blender-3d/render_slot.py release <id>`, also when the render fails.
+
+The slot expires after 15 minutes. For a longer job, pass `--ttl SECONDS`. Modeling, exports and viewport previews don't need it.
+
 ## Available sub-skills (95)
 analog-found-footage-horror, animation, anime-style, apocalypse-worlds, archviz, asset-optimization, biome-worlds, blender-director, blender-modeler, body-horror-style, brutalist-mood, camera-cinematography, cartoon-style, character-archetypes, character-artist, chibi-style, cloth-sim, collision-proxy, comic-book-style, compositing, cosmic-eldritch-horror, cozy-wholesome-mood, creature-artist, dark-gritty-mood, dream-surreal-mood, dream-weirdcore-style, environment-artist, export-pipeline, fantasy-worlds, folk-horror-style, frutiger-aero-style, genre-action-combat, genre-card-party-idle, genre-metroidvania-roguelike, genre-narrative-vn, genre-open-world-sandbox, genre-puzzle-platformer, genre-racing-sports, genre-rpg, genre-shooter, genre-soulslike, genre-stealth, genre-strategy-sim, genre-survival, geometry-nodes, godot-export, hair-groom, hand-painted-style, hard-surface, hd-2d-style, historical-worlds, horror-style, indie-horror-aesthetics, isometric-style, lighting, liminal-space-style, lod-pipeline, lookdev, lowpoly-style, manga-style, mascot-puppet-horror, materials, meshy-3d, minimalist-style, neon-retrofuturism, noir-style, painterly-style, physics-sim, pixel-art-style, procedural-modeling, prop-artist, psx-horror-style, qa-review, realistic-style, rendering, retopology, retro-16bit-style, retro-8bit-style, rigging, scene-assembly, sci-fi-punk-worlds, sculpting, set-dressing, stop-motion-craft-style, stylized-style, texture-workflow, unity-export, unreal-export, uv-workflow, vector-style, vegetation-artist, vehicle-artist, vfx-fx, visual-console-eras, voxel-style
