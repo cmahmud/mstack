@@ -1,6 +1,6 @@
 ---
 name: research
-description: Front door for looking things up. Use when reading web pages, searching the web, X or Reddit, finding what people have been saying about a topic, product or game lately, researching a person's public professional background, or reading and writing the user's Obsidian vault notes.
+description: Front door for looking things up. Use when reading web pages, searching the web, scraping social media including Instagram, TikTok, X and Reddit, finding what people have been saying about a topic, product or game lately, researching a person's public professional background, or reading and writing the user's Obsidian vault notes.
 ---
 
 # Research
@@ -9,7 +9,8 @@ Read only the one that matches: `~/.agents/skills/<name>/SKILL.md`.
 
 | Need | Skill |
 |---|---|
-| Read a URL, search the web, look up X or Reddit posts, crawl pages (default, cheapest) | `rustscrapling` |
+| Collect social posts, videos, feeds, comments or engagement data across platforms | `social-scraping` |
+| Read a general URL, search the web, crawl pages (default, cheapest) | `rustscrapling` |
 | What people think or say about a topic over the last month, ranked by engagement | `last30days` |
 | Someone's public professional background | `people-research` |
 | The user's Obsidian vault: read, search, write, organize | `obsidian-vault` |
