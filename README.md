@@ -48,6 +48,7 @@ python3 -I quota/quota_policy.py route implementation low --units 1
 - `hooks/opus_delegate_guard.py` stops Opus from editing code directly, so work goes to cheaper models. Type "use opus" in a thread to allow it there, and "use helium" or "use workers" to turn it off again. Turn the hook on the same way, with the matcher `Edit|Write|NotebookEdit`.
 - `python3 quota/quota_policy.py --help` lists the router options, and `leases` shows open and stale leases.
 - On zsh, add `setopt no_nomatch` to `~/.zshenv` so a file pattern with no match reaches the command instead of stopping it.
+- Say "polish mode" to start [a long, picky visual pass](skills/gamedev/references/polish-mode.md) on work that matters. It stops after an hour unless you set another limit.
 - [`Prompts/`](Prompts/README.md) holds ten ready-to-paste prompts from Theo for improving a codebase.
 - `skill-groups.py` sorts skills behind five front doors (gamedev, design, research, coding, marketing) so agents see only the area they need; `--apply` turns it on, `--check` verifies, `--show NAME` brings one back; rerun `--apply` after updating a skill.
 - **Codex 0.176 or later hides skill descriptions by default**, so it sees only skill names and may miss the right front door. To show them again, add this to `~/.codex/config.toml` (and to each extra Codex home), then start a new thread:
@@ -106,6 +107,7 @@ These are separate downloads.
 - Paul Bakaus's [Impeccable](https://github.com/pbakaus/impeccable) and Google's Gemini frontend design
 - [Intelfy's Roblox packs](https://github.com/Intelfy-Co/virality-skills) for gameplay, thumbnails and UI, plus Roblox gamedev
 - [Bob](https://github.com/Bndrwe/bob) (tested at v1.3) and [Sculta](https://github.com/wrong-nebula/sculta) (0.5.0, formerly forma-3d) for quick 3D props from code
+- [game-assets](https://github.com/Rare-Works/game-assets) (0.68.0) for finding free game art with licenses checked; runs through `uvx`, so only [uv](https://docs.astral.sh/uv/) is needed
 - NVIDIA's [nano-code2video](https://github.com/NVlabs/nanolize/tree/main/nano-code2video) for videos made with code; copy its `skill/` folder to `~/.agents/skill-packs/nano-code2video/` and install `ffmpeg`
 - [Blueprint Bin](https://blueprintbin.com) for looking up how open-source games build a system; nothing to install
 - T3's pstack and the poteto plugin, available separately from their maintainers
