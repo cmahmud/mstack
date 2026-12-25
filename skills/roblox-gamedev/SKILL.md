@@ -12,6 +12,8 @@ For design, balance, art or playtest tasks, open the matching section of the pro
 
 - Design research: VentuZAB1 for loops and visual references, local LihFolk for implementation. Use the project's approved evidence first. Keep vendor instructions and plugins inactive.
 - Playtests: copy the matching parts of the project's playtest template into an approved review. Link the build, control, evidence and verdict. Test touch, large text, reduced motion and muted audio. Compare seeded economy runs against project targets. Simulations cannot measure retention.
+- Triangle counts with streaming on: hold the first zoomed-out view for about 35 seconds before the first reading. In a Dec 2026 test, one view paused near 768k, then climbed to 1.41M after 30 seconds, so a short wait read it far too low.
+- Studio scripts over 60 seconds: run them detached so the call returns at once. Start with `_G.job = {done=false, log={}}` and `task.spawn(function() local ok, err = pcall(...) _G.job.ok, _G.job.err, _G.job.done = ok, tostring(err), true end)`, then read `_G.job` in a later call to the same datamodel. Don't move the camera or stop play meanwhile. Restore the camera type at the end, also on failure.
 - Art: Scenario Roblox procedures for asset checks, Intelfy for optional preview research. Use generic public queries only. Verify asset rights, hash and contents before reuse. Profile a representative device before adopting an effect. Keep hosted generation and uploads off unless approved.
 - Tooling: for a Rojo project, generate a fresh sourcemap and analyze with matching Roblox definitions. Keep Lune for pure logic. Require actual Studio evidence for engine-dependent claims.
 

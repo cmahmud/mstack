@@ -45,6 +45,9 @@ python3 -I quota/quota_policy.py route implementation low --units 1
 - `AGENTS.*.md`, `models.md` and `sync-vibe-rules.py` define roles and sync worker instructions.
 - `playbooks/` and `skills/` hold optional workflows.
 - `hooks/long_render_guard.py` sends long Blender MCP renders to the background. To turn it on, copy the file first, then add it to `~/.claude/settings.json` as a `PreToolUse` command hook with the matcher `mcp__blender-mcp__render`.
+- `hooks/opus_delegate_guard.py` stops Opus from editing code directly, so work goes to cheaper models. Type "use opus" in a thread to allow it there, and "use helium" or "use workers" to turn it off again. Turn the hook on the same way, with the matcher `Edit|Write|NotebookEdit`.
+- `python3 quota/quota_policy.py --help` lists the router options, and `leases` shows open and stale leases.
+- On zsh, add `setopt no_nomatch` to `~/.zshenv` so a file pattern with no match reaches the command instead of stopping it.
 - [`Prompts/`](Prompts/README.md) holds ten ready-to-paste prompts from Theo for improving a codebase.
 - `skill-groups.py` sorts skills behind five front doors (gamedev, design, research, coding, marketing) so agents see only the area they need; `--apply` turns it on, `--check` verifies, `--show NAME` brings one back; rerun `--apply` after updating a skill.
 - **Codex 0.176 or later hides skill descriptions by default**, so it sees only skill names and may miss the right front door. To show them again, add this to `~/.codex/config.toml` (and to each extra Codex home), then start a new thread:

@@ -1317,6 +1317,50 @@ ROUTE_FLAGS = {"--antseed-public": str, "--units": int, "--implementer": str, "-
 	"--luna-xhigh": None, "--no-dot": None, "--dot-persistent": None}
 
 
+HELP = """quota_policy.py: quota-aware routing for premium workers.
+
+  status                               quota windows, pool states and worker counts
+  leases                               every lease: id, state, age, target (read-only)
+  route <kind> <low|high> [options]    pick a worker; prints JSON with plan, reviewer and leases
+  release <id>... --outcome ok|fail [--retries N]   when a worker ends, or a stale lease's worker is confirmed dead
+  renew <id>...                        only while T3 shows the worker still running
+  opencode-exhausted [--hours N | --clear]          after "Free usage limit reached"
+
+kinds: {kinds}
+route options:
+  --units N            workers wanted (default 1)
+  --lease              reserve the slots; without it route only shows the pick
+  --implementer M      model that wrote the change, so it is not picked to review it
+  --owns "a.py,b/;c"   files per worker, ';' between workers (Luna and Dot need it)
+  --escalate           one effort step up, for reasoning failures only
+  --astra, --astra-low, --luna-xhigh   ask for that Codex tier
+  --mistral-free N     lower the count of free Mistral slots
+  --no-dot, --dot-persistent           Dot lane control
+  --antseed-public auto|MODEL          public low-complexity work only
+
+Kind and complexity are two words. zsh does not split "$k" when it holds both: write them out or use ${{=k}}.
+A lease is stale when it has expired but its worker cannot be proven dead. Release or renew it by hand.
+A plan entry starting with "queue" means no worker is free now."""
+
+
+def print_leases():
+	"""Read-only: never rewrites the lease file, so looking at it cannot drop an expired entry."""
+	try:
+		leases = json.loads(LEASES.read_text())
+	except FileNotFoundError:
+		leases = []
+	now = time.time()
+	for l in leases:
+		left = (l["expires"] - now) / 60
+		started = l.get("meta", {}).get("started")
+		kept = bool(mark_stale([dict(l)], now))
+		state = f"active, expires in {left:.0f} min" if left > 0 else "STALE: release or renew it" if kept else "expired, dropped at the next route or status"
+		print(f"{l['id']}  {state}  age {f'{(now - started) / 60:.0f} min' if started else '?'}  {l.get('target', '?')}"
+			+ (f"  owns {', '.join(l['owns'])}" if l.get("owns") else ""))
+	if not leases:
+		print("no leases")
+
+
 def usage_error(msg):
 	"""Clear usage error (exit 64) instead of a traceback, so a coordinator never gives up on routing silently."""
 	print(f"quota_policy: {msg}\nusage: python3 quota_policy.py route <kind> <low|high> [--units N] [--lease] ...\n"
@@ -1356,10 +1400,15 @@ def check_route_args(args):
 
 def main():
 	args = sys.argv[1:] or ["status"]
+	if args[0] == "help" or {"--help", "-h"} & set(args):
+		print(HELP.format(kinds=" ".join(KINDS)))
+		return
+	if args[0] == "leases":
+		return print_leases()
 	if args[0] == "opencode-exhausted":
 		return set_opencode_marker(args[1:])
 	if args[0] not in ("status", "route", "release", "renew"):
-		usage_error(f"unknown command '{args[0]}' (status, route, release, renew, opencode-exhausted)")
+		usage_error(f"unknown command '{args[0]}' (status, leases, route, release, renew, opencode-exhausted, --help)")
 	if args[0] == "route":
 		check_route_args(args)
 	if args[0] in ("release", "renew") and len(args) < 2:
