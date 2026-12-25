@@ -109,6 +109,7 @@ These are separate downloads.
 - [Intelfy's Roblox packs](https://github.com/Intelfy-Co/virality-skills) for gameplay, thumbnails and UI, plus Roblox gamedev
 - [Bob](https://github.com/Bndrwe/bob) (tested at v1.3) and [Sculta](https://github.com/wrong-nebula/sculta) (0.5.0, formerly forma-3d) for quick 3D props from code
 - [Firecrawl](https://www.firecrawl.dev) for the `social-scraping` skill, which collects public posts from Instagram, TikTok, Reddit and X; needs your own account and its MCP server, and lookups use credits
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) and `ffmpeg` (`brew install yt-dlp ffmpeg jq`) so agents can read captions and see frames from YouTube videos
 - [game-assets](https://github.com/Rare-Works/game-assets) (0.68.0) for finding free game art with licenses checked; runs through `uvx`, so only [uv](https://docs.astral.sh/uv/) is needed
 - NVIDIA's [nano-code2video](https://github.com/NVlabs/nanolize/tree/main/nano-code2video) for videos made with code; copy its `skill/` folder to `~/.agents/skill-packs/nano-code2video/` and install `ffmpeg`
 - [Blueprint Bin](https://blueprintbin.com) for looking up how open-source games build a system; nothing to install
