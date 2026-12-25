@@ -14,12 +14,16 @@ Activates only for game or 3D work. For a 3D model with no game involved, go str
 | Roblox Studio editor plugins, toolbar actions, dock widgets | `~/.agents/skills/roblox-plugin-dev/SKILL.md` |
 | Roblox code, systems, UI, toolchain, libraries | `~/.agents/skills/roblox-gamedev/SKILL.md` |
 | Balancing, progression, pacing | `~/.agents/skills/roblox-gameplay/SKILL.md` |
+| Odds, cases, drops, upgrade chances, economy exploits (simulate thousands of runs) | `~/.agents/skills/gamedev/references/random-rewards-check.md` |
 | UI packs / HUD / shop | `~/.agents/skills/roblox-ui-packs/SKILL.md` |
 | Icons, thumbnails, store art | `~/.agents/skills/roblox-thumbnails/SKILL.md` |
-| 3D models, materials, rigs, export | `~/.agents/skills/blender-3d/SKILL.md` (Blender, forma-3d, Bob) |
+| 3D models, materials, rigs, export | `~/.agents/skills/blender-3d/SKILL.md` (Blender, Sculta, Bob) |
 | Ready-made VFX | `~/.agents/skills/intelfy-vfx/SKILL.md` |
 | Make a Roblox game look better (lighting, atmosphere, materials, effects) | `~/.agents/skills/gamedev/references/roblox-visual-pass.md` |
 | Opening, tutorial, new players quitting, before paid ads | `~/.agents/skills/gamedev/references/first-10-minutes.md` |
+| No agreed art style yet, or comparing 3D looks | `~/.agents/skills/gamedev/references/3d-style-picker.md` |
+| Hard system with no Roblox skill for it (how real open-source games do it) | `~/.agents/skills/gamedev/references/blueprintbin.md` |
+| Video made with code (Blender, Three.js, shaders) | `~/.agents/skill-packs/nano-code2video/SKILL.md` (separate download; needs `ffmpeg`) |
 | Browser game planning (not Roblox) | `~/.agents/skills/game-studio/SKILL.md` |
 | Launch, social posts, community, trailers | `~/.agents/skills/marketing/SKILL.md` |
 | Design decisions, research log, evidence | `~/.agents/skills/obsidian-vault/SKILL.md` |

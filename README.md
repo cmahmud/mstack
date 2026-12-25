@@ -100,6 +100,9 @@ These are separate downloads.
 - [Matt Pocock's skills](https://github.com/mattpocock/skills) for grilling, docs, setup, handoff and domain modeling
 - Paul Bakaus's [Impeccable](https://github.com/pbakaus/impeccable) and Google's Gemini frontend design
 - [Intelfy's Roblox packs](https://github.com/Intelfy-Co/virality-skills) for gameplay, thumbnails and UI, plus Roblox gamedev
+- [Bob](https://github.com/Bndrwe/bob) (tested at v1.3) and [Sculta](https://github.com/wrong-nebula/sculta) (0.5.0, formerly forma-3d) for quick 3D props from code
+- NVIDIA's [nano-code2video](https://github.com/NVlabs/nanolize/tree/main/nano-code2video) for videos made with code; copy its `skill/` folder to `~/.agents/skill-packs/nano-code2video/` and install `ffmpeg`
+- [Blueprint Bin](https://blueprintbin.com) for looking up how open-source games build a system; nothing to install
 - T3's pstack and the poteto plugin, available separately from their maintainers
 - [last30days](https://github.com/mvanhorn/last30days-skill) (tested at v5.1.2) and Corey Haines's [marketing skills](https://github.com/coreyhaines31/marketingskills); copy launch, social, community-marketing, video and product-marketing into `~/.agents/skill-packs/marketing-skills-selected/`
 

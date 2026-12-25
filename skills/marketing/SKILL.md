@@ -13,6 +13,7 @@ Read only the one file that matches, then work. Do not load the rest. Pack: `~/.
 | Posts, threads, carousels, short-form scripts, content calendar | `social/SKILL.md` |
 | Starting or growing a Discord, forum or fan community | `community-marketing/SKILL.md` |
 | Trailers, promo clips, demo videos, AI or code-made video | `video/SKILL.md` |
+| Rendering a trailer or motion clip purely from code (separate download; needs `ffmpeg`) | `~/.agents/skill-packs/nano-code2video/SKILL.md` |
 | Who it is for, positioning, brand voice (`.agents/product-marketing.md`) | `product-marketing/SKILL.md` |
 
 Related, outside the pack: Roblox thumbnails and icons `~/.agents/skills/roblox-thumbnails/SKILL.md`; what players are saying now `~/.agents/skills/last30days/SKILL.md` (read the `research` skill's rules first).

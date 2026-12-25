@@ -1,6 +1,6 @@
 ---
 name: blender-3d
-description: Router for 3D modeling, Blender scenes, materials, animation, game-engine export (Unity/Unreal/Godot), and fast headless GLB generation via forma-3d or Bob. Loads only the matching sub-skill from the 95-skill Blender pack on demand. Use when the task is making, editing, rendering, animating or exporting a 3D model or scene.
+description: Router for 3D modeling, Blender scenes, materials, animation, game-engine export (Unity/Unreal/Godot), and fast headless GLB generation via Sculta or Bob. Loads only the matching sub-skill from the 95-skill Blender pack on demand. Use when the task is making, editing, rendering, animating or exporting a 3D model or scene.
 disable-model-invocation: true
 ---
 
@@ -11,8 +11,8 @@ Full 95-skill pack installed at `~/.agents/skill-packs/blender-skills/<skill>/SK
 ## How to use
 1. For end-to-end 3D pipelines (modeling -> materials -> optimization -> export), read `~/.agents/skill-packs/blender-skills/blender-director/SKILL.md` first.
 2. For focused tasks, read only the matching sub-skill's `SKILL.md` from `~/.agents/skill-packs/blender-skills/` (do not load all skills).
-3. For quick headless/programmatic `.glb` 3D assets without opening Blender, use `npx -y forma-3d eval --strict --out model.glb script.forma`.
-4. **Bob** (`github.com/Bndrwe/bob`, MIT, v1.0, single ~1 MB file, zero deps): agent-first 3D modeler + path tracer. Use for quick low-poly game props and kits (`group()` joint pivots, `join()` foliage, instanced GLBs ~70% smaller, batch variants in one call) and fast lighting/material preview renders. Pick: forma-3d for parametric/CAD shapes; Bob for game props and renders; Blender for rigged, UV-heavy, or final Roblox meshes. Vendor a pinned copy per project; don't install globally.
+3. For quick headless/programmatic `.glb` 3D assets without opening Blender, use Sculta (the new name of forma-3d; the `forma-3d` package is deprecated): `npx -y sculta-3d@0.5.0 eval --strict --out model.glb script.sculta`.
+4. **Bob** (`github.com/Bndrwe/bob`, MIT; v1.3 tested 2026-12-24 on Apple Silicon, where upstream calls the native build experimental): agent-first modeler for quick low-poly props, kits and preview renders. Separate install: download a pinned release, check it against `SHA256SUMS`, and don't pipe the upstream installer, which always takes the latest. Check `command -v bob` first, then run `bob spec`. Use `unwrap()` so parts carry UVs. **For Roblox export FBX** with the separate `bob-fbx` binary: `bob-fbx eval --strict --scene --out x.fbx x.pipe` (without `--scene`, multi-part models lose parts). In a crate test the FBX reached Blender watertight with hinge pivot, UVs and colours intact, while Blender showed the GLB with split edges. Procedural materials (wood grain and so on) do not export, only the flat colour; bake or paint textures in Blender if needed. Attach trim to the part it moves with (lid trim on the lid). Roblox Studio import is still untested. Pick: Sculta for parametric/CAD shapes and STEP files; Bob for simple props; Blender for rigs, textures and final hero meshes.
 
 ## Asset spec (put in every game-asset brief)
 - **Scale and axes:** real size in target units, origin, forward and up axes.

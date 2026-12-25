@@ -51,6 +51,9 @@ ASSETS = (
     "roblox-plugin-dev/assets/SelectionReport.server.luau",
     "gamedev/references/roblox-visual-pass.md",
     "gamedev/references/first-10-minutes.md",
+    "gamedev/references/random-rewards-check.md",
+    "gamedev/references/3d-style-picker.md",
+    "gamedev/references/blueprintbin.md",
 )
 ROBLOX_FILES = ("check.sh", "rokit.toml", "smoke/default.project.json", "smoke/selene.toml",
                 "smoke/engine.luau", "smoke/negative.luau", "smoke/test.luau", "smoke/src/add.luau")

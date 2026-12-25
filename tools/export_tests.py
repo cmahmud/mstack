@@ -68,11 +68,16 @@ class ExportTests(unittest.TestCase):
         out = self.root / "out"
         self.run_main(*self.common_args(out))
         refs = ("skills/gamedev/references/roblox-visual-pass.md",
-                "skills/gamedev/references/first-10-minutes.md")
+                "skills/gamedev/references/first-10-minutes.md",
+                "skills/gamedev/references/random-rewards-check.md",
+                "skills/gamedev/references/3d-style-picker.md",
+                "skills/gamedev/references/blueprintbin.md")
         for rel in refs:
             self.assertIn(rel, self.out_files(out))
         self.assertEqual((out / refs[0]).read_text(), "visual mstack\n")
         self.assertEqual((out / refs[1]).read_text(), "minutes\n")
+        for rel in refs[2:]:
+            self.assertEqual((out / rel).read_text(), f"asset {rel[len('skills/'):]}\n")
 
     def test_only_writes_just_match(self):
         out = self.root / "out"

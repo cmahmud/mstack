@@ -36,6 +36,8 @@ For design, balance, art or playtest tasks, open the matching section of the pro
 - Defaults: **ProfileStore** (player data, session locking), **Trove** + **Signal** (cleanup/events).
 - Pick one per job: networking **Zap** or **Blink** (typed, validated remotes); state **Charm**; UI **Fusion** or **Vide** (never both); springs **spr**; projectiles **FastCast2**; NPC paths **SimplePath**; zones **ZonePlus**; debug UI **Iris**; scripts/automation **Lune**.
 - Skip unless needed: roblox-ts, darklua, Open Cloud (only with owner-approved keys).
+- **Open Cloud through Studio (checked 2026-12-24):** no API key needed, but it needs a published game open in Studio. The owner sets access per game in Studio's **MCP Permissions** tab; agents can't change it. New games start at **Balanced**; ask the owner to pick **Safe**, then enable only the read scopes the task needs. Always pass `scopes`. Money, bans, secrets, `universe:write` and `universe-places:write` need approval for that exact action, then get switched off. Studio data stores are live player data. Guide: `https://create.roblox.com/docs/studio/mcp-open-cloud.md`; endpoint index: `https://create.roblox.com/docs/cloud/llms.txt`.
+- **Headless Studio (early access, checked 2026-12-24):** Studio without a window, for agents. Use it only after the owner has been accepted and joined, and re-read the official setup first because it changes: `https://devforum.roblox.com/t/early-access-program-headless-roblox-studio-mcp/5038555`. Open a copy, since closing the session saves the file. One place per process.
 - Free assets worth knowing: Yrizev open-source movement animations (`.rbxm` + `.blend`, credit required); Agentic Icons Studio plugin (model → transparent icon). Scan any `.rbxm`/plugin for scripts before use; log license in the vault asset register.
 
 ## Optional external connector
@@ -57,7 +59,7 @@ Mirror Roblox Build's specialist split: the planner (**Opus `medium`**) writes t
 
 3. **Assets, 3D & Thumbnails Specialist** (`antigravity/gemini-helium thought_level=low` for boilerplate/catalog, `thought_level=medium` for scene/art, `image-generator` for icons/thumbnails)
    - Load only: `roblox-thumbnails/SKILL.md`, plus matching `roblox-v2-vault/skills/` (`lihfolk-assets`, `lihfolk-worldbuilding`, `lihfolk-vfx`, `lihfolk-sfx`, `roblox-asset-import`, `roblox-blender-modeling`) or `~/.agents/skills/blender-3d/SKILL.md`.
-   - Owns: 3D asset specs/exports (`.glb` via Bob, `npx -y forma-3d`, or Blender — see `blender-3d`), VFX/SFX wiring, icons, and store thumbnails.
+   - Owns: 3D asset specs/exports (`.glb` via Bob, `npx -y sculta-3d@0.5.0`, or Blender — see `blender-3d`), VFX/SFX wiring, icons, and store thumbnails.
    - Done when: assets fit Roblox triangle/size limits, import cleanly, and thumbnails are upload-ready.
 
 Read only the specific skill or vault note relevant to the current Roblox task.
