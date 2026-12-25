@@ -1,4 +1,7 @@
-"""Serve Mistral allowance snapshots to local dashboards."""
+"""Serve Mistral allowance snapshots to local dashboards.
+
+observed_at_utc in the usage report is the time of the last scan that found changed logs.
+"""
 import asyncio
 import csv
 import json
@@ -14,6 +17,7 @@ STATE = Path.home() / ".local/state/mstack"
 LEDGER = STATE / "mistral-credits.jsonl"
 SNAPSHOT = STATE / "mistral-dashboard-allowance.json"
 USAGE_REPORT = STATE / "mistral-vibe-all-time.csv"
+USAGE_LOGS = Path.home() / ".vibe/logs/session"
 TOKSCALE = Path(
     "/Applications/Token Monitor.app/Contents/Resources/app.asar.unpacked"
     "/node_modules/@tokscale/cli-darwin-arm64/bin/tokscale"
@@ -153,13 +157,42 @@ def refresh_usage():
     temporary.replace(USAGE_REPORT)
 
 
+def usage_fingerprint():
+    """Changes whenever a Vibe log or the scanner itself does. Reads metadata only."""
+    count = 0
+    size = 0
+    newest = 0
+    for root, _dirs, files in os.walk(USAGE_LOGS):
+        for name in files:
+            try:
+                info = os.stat(os.path.join(root, name))
+            except OSError:
+                continue
+            count += 1
+            size += info.st_size
+            newest = max(newest, info.st_mtime_ns)
+    return (count, size, newest, TOKSCALE.stat().st_mtime_ns)
+
+
 def refresh(stop):
     failed = set()
+    last_usage_fingerprint = None
     STATE.mkdir(parents=True, exist_ok=True)
     while not stop.is_set():
         for label, collect in (("allowance", refresh_billing), ("usage report", refresh_usage)):
+            fingerprint = None
+            if label == "usage report":
+                try:
+                    fingerprint = usage_fingerprint()
+                except Exception:
+                    pass  # cannot tell whether logs changed: scan
+                if (fingerprint is not None and fingerprint == last_usage_fingerprint
+                        and USAGE_REPORT.exists()):
+                    continue
             try:
                 collect()
+                if label == "usage report":
+                    last_usage_fingerprint = fingerprint
                 if label in failed:
                     print(f"Mistral {label} refresh recovered", flush=True)
                 failed.discard(label)
