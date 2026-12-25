@@ -332,10 +332,16 @@ def _slope(pts):
 
 
 def read_codex_rollout(now):
-	best = None
+	best, files = None, []
 	for f in glob.glob(str(H / ".codex/sessions/*/*/*/*.jsonl")) + glob.glob(str(H / ".codex/archived_sessions/*.jsonl")):
-		if os.path.getmtime(f) < now - 8 * 86400:
+		try:
+			files.append((os.path.getmtime(f), f))
+		except FileNotFoundError:  # archived or deleted since the glob
 			continue
+	for mtime, f in sorted(files, reverse=True):
+		# Newest first: a file last written before the best event (60 s margin) cannot hold a newer one.
+		if mtime < now - 8 * 86400 or (best and mtime < best[0] - 60):
+			break
 		for line in open(f, errors="ignore"):
 			if '"rate_limits"' in line:
 				e = json.loads(line)
