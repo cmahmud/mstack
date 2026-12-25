@@ -54,6 +54,8 @@ ASSETS = (
     "gamedev/references/random-rewards-check.md",
     "gamedev/references/3d-style-picker.md",
     "gamedev/references/blueprintbin.md",
+    "blender-3d/render_slot.py",
+    "blender-3d/render_slot_tests.py",
 )
 ROBLOX_FILES = ("check.sh", "rokit.toml", "smoke/default.project.json", "smoke/selene.toml",
                 "smoke/engine.luau", "smoke/negative.luau", "smoke/test.luau", "smoke/src/add.luau")

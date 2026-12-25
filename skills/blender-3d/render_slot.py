@@ -72,7 +72,7 @@ def status():
 def main():
 	parser = argparse.ArgumentParser(description="Single-renderer lease for Blender.")
 	sub = parser.add_subparsers(dest="command", required=True)
-	a = sub.add_parser("acquire"); a.add_argument("--wait", type=float, default=90); a.add_argument("--ttl", type=float, default=900)
+	a = sub.add_parser("acquire"); a.add_argument("--wait", type=float, default=0); a.add_argument("--ttl", type=float, default=900)
 	r = sub.add_parser("release"); r.add_argument("id")
 	sub.add_parser("status")
 	args = parser.parse_args()

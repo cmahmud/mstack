@@ -29,7 +29,7 @@ class ExportTests(unittest.TestCase):
             self.write(self.skills / skill / "SKILL.md", f"{skill} body\n")
         self.write(self.skills / "gamedev/SKILL.md", "gamedev body\n")
         for name in export.ASSETS:
-            self.write(self.skills / name, f"asset {name}\n")
+            self.write(self.skills / name, "" if name.endswith("_tests.py") else f"asset {name}\n")
         self.write(self.skills / "gamedev/references/roblox-visual-pass.md", "visual t3-pstack\n")
         self.write(self.skills / "gamedev/references/first-10-minutes.md", "minutes\n")
         for name in export.ROBLOX_FILES:

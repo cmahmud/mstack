@@ -28,3 +28,6 @@ Source: heavenOSK's GEMINI.md, with safety changes. An A/B test with one run per
 
 ## Validation
 - These rules never replace validation. Still run every build, test and check the task or project requires, and report the real results.
+
+## Blender
+- **Blender renders:** First read the Renders section of `~/.agents/skills/blender-3d/SKILL.md`: use the GPU, take the render slot so only one agent renders at a time, draft small, and run long renders in the background.

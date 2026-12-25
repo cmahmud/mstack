@@ -44,6 +44,7 @@ python3 -I quota/quota_policy.py route implementation low --units 1
 - `mistral-burn/` and `mistral-allowance.py` track spending and worker slots.
 - `AGENTS.*.md`, `models.md` and `sync-vibe-rules.py` define roles and sync worker instructions.
 - `playbooks/` and `skills/` hold optional workflows.
+- `hooks/long_render_guard.py` sends long Blender MCP renders to the background. To turn it on, copy the file first, then add it to `~/.claude/settings.json` as a `PreToolUse` command hook with the matcher `mcp__blender-mcp__render`.
 - [`Prompts/`](Prompts/README.md) holds ten ready-to-paste prompts from Theo for improving a codebase.
 - `skill-groups.py` sorts skills behind five front doors (gamedev, design, research, coding, marketing) so agents see only the area they need; `--apply` turns it on, `--check` verifies, `--show NAME` brings one back; rerun `--apply` after updating a skill.
 - **Codex 0.176 or later hides skill descriptions by default**, so it sees only skill names and may miss the right front door. To show them again, add this to `~/.codex/config.toml` (and to each extra Codex home), then start a new thread:

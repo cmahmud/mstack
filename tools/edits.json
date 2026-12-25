@@ -498,5 +498,9 @@
   "antseed/bridge.py": [],
   "antseed/bridge_tests.py": [],
   "skill-groups.py": [],
-  "skill_groups_tests.py": []
+  "skill_groups_tests.py": [],
+  "mistral_allowance_tests.py": [],
+  "quota/rollout_tests.py": [],
+  "hooks/long_render_guard.py": [],
+  "hooks/test_long_render_guard.py": []
 }
