@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 
 NOW = 1_800_000_000.0
 results = []
@@ -307,6 +308,14 @@ for kind, level in [("ui", "low"), ("ui", "high"), ("debug", "low"), ("debug", "
 for active in range(3):
 	case(f"cap and fallback with {active} active", lambda: temporary(active=active, units=3),
 		lambda r: dict(r["plan"]).get(qp.T["sonnet"], 0) == 2 - active and any(t not in (qp.QUEUE, qp.T["sonnet"]) for t, n in r["plan"]))
+
+
+# A busy Gemini slot does not rule out a Gemini reviewer: the admission gate and caps still apply.
+HELIUM = {"id": "h", "pool": "gemini", "target": qp.T["helium"], "cost": {"5h": 1, "7d": 0.1}, "expires": 9e9}
+for name, leases, want in (("one active Helium lease picks Neon", [HELIUM], qp.T["neon"]),
+		("shared premium cap full still queues", [HELIUM, *FULL[:2]], qp.QUEUE)):
+	case(f"high review of Astra work, {name}", lambda: qp.route("review", "high", dd(*CL, *CX, *GM, leases=leases),
+		implementer=qp.model_of(qp.T["astra_low"])), lambda r: r["plan"] == [(want, 1)])
 
 
 print(f"{sum(results)}/{len(results)} roster tests pass")

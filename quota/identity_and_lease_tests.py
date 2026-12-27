@@ -3,6 +3,7 @@ import json, multiprocessing as mp, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 
 now = time.time()
 fails = []
@@ -45,6 +46,7 @@ child = r"""
 import sys, time; sys.path.insert(0, sys.argv[2])
 from pathlib import Path
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 qp.LEASES = Path(sys.argv[1]); NOW = time.time()
 ws = lambda pool: {"5h": {"pool": pool, "window": "5h", "used": 10, "resets_at": NOW + 3600, "observed_at": NOW, "verified": True, "rate": None},
 	"7d": {"pool": pool, "window": "7d", "used": 10, "resets_at": NOW + 3 * 86400, "observed_at": NOW, "verified": True, "rate": None}}
@@ -66,6 +68,7 @@ child_luna = r"""
 import sys, time; sys.path.insert(0, sys.argv[2])
 from pathlib import Path
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 qp.LEASES = Path(sys.argv[1]) / "leases.json"; qp.TELEMETRY = Path(sys.argv[1]) / "tel.jsonl"; NOW = time.time()
 ws = lambda pool, u: {"5h": {"pool": pool, "window": "5h", "used": u, "resets_at": NOW + 9000, "observed_at": NOW, "verified": True, "rate": None},
 	"7d": {"pool": pool, "window": "7d", "used": 60, "resets_at": NOW + 3 * 86400, "observed_at": NOW, "verified": True, "rate": None}}

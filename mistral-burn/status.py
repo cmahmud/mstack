@@ -241,7 +241,7 @@ def main():
 		verdict = f"OK: up to {GLOBAL_CAP} Mistral workers globally ({slot_info['available']} slots currently available)."
 	print("Verdict:", verdict)
 	try:  # premium pools from the quota policy (read-only; never blocks the Mistral check)
-		sys.path.insert(0, str(Path.home() / ".config/mstack/quota"))
+		sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "quota"))
 		import quota_policy as qp
 		qd = qp.gather(refresh=True)
 		qd["leases"] = json.loads(qp.LEASES.read_text()) if qp.LEASES.exists() else []

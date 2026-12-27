@@ -112,19 +112,27 @@
   ],
   "mistral-burn/status.py": [
     [
-      227,
+      246,
       2,
       1,
       2,
-      "7430e4881d066d224d5061abcd89fedd4b371a3ec44a15a25b4de0abbd230b6b",
+      "2cd310c2fbb3307c29cac20cb51223cc2801f6bbb0c4e670ece98555e2e50e7b",
       "\t\tqd = qp.gather(refresh=True)\n"
     ],
     [
-      235,
+      249,
       2,
-      5,
+      3,
       2,
-      "925902fcf11aca3f613de95b8b4d9f302e59da7cb47374b2141d492e9d364231",
+      "deebe05b6cabc00a88571884294a0296bfed653b43ca88e1969e46e0f5ab3659",
+      "\t\tfor p in (\"claude\", \"codex\", \"gemini\"):\n\t\t\ts = qp.pool_state(p, qd)\n"
+    ],
+    [
+      253,
+      2,
+      2,
+      2,
+      "062bb0846053ad01329fe4659bb393ceab92ab0385ff2473a8ed446709c5c66a",
       ""
     ]
   ],
@@ -143,7 +151,7 @@
       2,
       1,
       2,
-      "20a25a8e6a82087189d483f3cc2ada7a305d2b9f99f8f54d74a60d4d0e2619b8",
+      "ea5fbdf97587fa60133102fd25c9c17a220d99063f018085d6acff540744b54b",
       "#   Primary eng / debug / review: GPT-6.3 Astra (low DEFAULT; medium via --astra / escalation only)\n"
     ],
     [
@@ -275,9 +283,9 @@
     [
       17,
       2,
-      3,
+      4,
       0,
-      "9cc0e2aa6273901231274e98736215f6791977375c1efc98886ddfbbe4f68709",
+      "5f3bd9cdc5dc44a6a5501ad2953bd5143873dab2379c8f75d8ba2a71e6b17130",
       ""
     ]
   ],
@@ -299,7 +307,7 @@
       2,
       0,
       2,
-      "71863d858fa54c63b2221ea8ceaebc4895e4ae7a35833f0a663710b09d6b37d4",
+      "6c8cf67277f34df03d312e99114a3821aa1e4a42123f6ebe6adf05623e4a739f",
       "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"
     ]
   ],
@@ -309,7 +317,7 @@
       2,
       0,
       2,
-      "8ff3c28033193cfda3e5b1bbade22e8dd802149eb6a24788a645978eff6ba753",
+      "602f0da6007d14f821c9caf7880be667f7de2cb05f9355dd6b33e4c3917d95d7",
       "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"
     ]
   ],
@@ -334,12 +342,52 @@
       ""
     ],
     [
+      69,
+      2,
+      1,
+      2,
+      "080432e4b60dd2100f647064358ccbede7af0b121b6c70ce74c8eacd7b557120",
+      "CODEX_WORKER_CAP = 2  # Codex workers at once; Luna has its own cap\n"
+    ],
+    [
+      100,
+      2,
+      1,
+      2,
+      "004e633c31b5877daedbacec17184df246cecf61bfed962d47d2f1279548be18",
+      "# resolves it for the admission gate and leases. serviceTier stays default, never priority.\n"
+    ],
+    [
       203,
       2,
       1,
       2,
       "01e3727564e6338aab13593cf6cc85f56f953bd35d955dc26bf4c3434b738417",
       "\treturn Path(env) if env else H / \".local/share/dot-acp-offline/supervised\"\n"
+    ],
+    [
+      508,
+      2,
+      1,
+      2,
+      "4582b07963d2aca2b0f15dffc59b44c3e33b2033b0e586a784ad3feb0b538eaf",
+      "def codex_sessions_since(t):\n"
+    ],
+    [
+      510,
+      2,
+      4,
+      2,
+      "f3f26660bdbcedd2ab1df75455b0eb28cc0e0650104da2a0cd4962574db9ea10",
+      "\treturn sum(os.path.getmtime(f) >= t for f in glob.glob(str(H / \".codex/sessions/*/*/*/*.jsonl\")))\n"
+    ],
+    [
+      567,
+      2,
+      1,
+      2,
+      "7d45c09b04453849beb429f6379968abd8d4bfc558fb5d2570db032c69aeaa56",
+      "\t\"\"\"Active Codex leases. Luna is not counted.\"\"\"\n"
     ],
     [
       520,
@@ -358,52 +406,68 @@
       "\t\tpath = HERE / \"labels.json\"\n\t\tlabels = json.loads(path.read_text()) if path.exists() else {}\n"
     ],
     [
-      527,
+      578,
       2,
       1,
       2,
-      "3a9b219d819ad8af999b2f1b9e4fe4f2db06079b282651780590fba7495e668c",
+      "0556f73a114ccc63ac1e4fde49dcb40afea2ef2ebc7c2e76758a82e199ecc83a",
       "\tif refresh and any(\n"
     ],
     [
-      533,
+      582,
+      2,
+      2,
+      2,
+      "97f7c68c951421be5c67bd8f7237911755d72f14429218e73350da13a485217c",
+      "\t):\n\t\ttry:  # primary CLI refresh: replace only after both independently validated windows pass\n\t\t\tprimary = refresh_codex(H / \".codex\", now)\n\t\t\tif set(primary) == {\"5h\", \"7d\"} and all(w.get(\"verified\") and w.get(\"source\") == \"app-server:codex\" for w in primary.values()):\n\t\t\t\tpools[\"codex\"] = primary\n\t\texcept Exception:\n\t\t\tpass\n"
+    ],
+    [
+      586,
       2,
       1,
       2,
-      "b2b19c2fb3efbc2bffae54ca44622d5c81a5f86e1c46c261f35e4532aa4eed6b",
-      "\t\t\tprimary = refresh_codex(H / \".codex\", now)\n"
-    ],
-    [
-      540,
-      2,
-      7,
-      2,
-      "261272573a467ec188dd1cde6f873600b077723347ee1a2172e574cad6330a45",
+      "c14d4b22484051e251aff0b68baeb74d756164cfa18cc00490c9d79d2f297d3e",
       ""
     ],
     [
-      560,
+      600,
       2,
       1,
       2,
-      "dfa15c7202dc4912d70f0eda50272da915d6c0dfca0b52010bc75f048a7f1242",
+      "7cc334dba259253648c6feed8c7290ed68c34d47390ca06fce7972abd4f3f769",
       "\t\telif is_efficient(l) or l.get(\"target\", \"\") == T[\"astra_low\"] or l.get(\"pool\") == \"dot\":\n"
     ],
     [
-      571,
+      608,
       2,
       8,
       2,
-      "e4bf013de21b442e3ea94fa0cd2c312cfd5c141ff555b45034dfafbb706a2f2a",
+      "b810f1f053a0782fe7d85186024769122d753f7cb44129f9d94e76739d66ca87",
       "\tpool = \"codex\"\n\tnew_cx = [l for l in new if l[\"pool\"] == pool]\n\tif not new_cx:\n\t\treturn\n\tbusy = any(l[\"pool\"] == pool for l in active) or len(new_cx) > 1\n\tfor l in active + new_cx:\n\t\tif l[\"pool\"] == pool and is_efficient(l) and (l in active or busy):\n\t\t\tl.setdefault(\"meta\", {})[\"contaminated\"] = True\n"
     ],
     [
-      659,
+      653,
       2,
-      60,
+      1,
       2,
-      "48e26c46518e4c34c8393b942778df518b9624e32ee95d376252407e68fe3b7e",
+      "30e0e6489fd96b06d4a0afd5875638335130a493ff4e5af935f3182f96a713e7",
       ""
+    ],
+    [
+      748,
+      2,
+      72,
+      2,
+      "2c734cf0f756ed70cdca621ba03842addb88cef625b4f5126f15d1c29bde6443",
+      ""
+    ],
+    [
+      857,
+      2,
+      1,
+      2,
+      "8795dd0362039ca8f8016af21e21cc78947268cf6986393d730db69a3783d119",
+      "\t\t\t\t\tkeeps = pool == \"codex\" and (model_of(t) == \"codex/gpt-6-luna\" or t == T[\"astra_low\"])\n"
     ],
     [
       816,
@@ -414,6 +478,22 @@
       "def route(kind, complexity, data, units=1, implementer=\"\", mistral_free=6, astra=False, astra_low=False, escalate=False,\n"
     ],
     [
+      883,
+      2,
+      1,
+      2,
+      "c69e2f59a3558041c37114d39f80c4cdfbe9bc7d0eaadcfb790e9211c2053aae",
+      "\tglobal_left = max(0, cap_limit - sum(not is_efficient(l) and l.get(\"pool\") not in (\"dot\",\"antseed\") for l in data[\"leases\"]))\n"
+    ],
+    [
+      890,
+      2,
+      1,
+      2,
+      "fbcb1cd78401db1638f68b76fed82e11e3b1395855fbdc17eed6eb3434f78900",
+      "\tcodex_full = f\"Codex worker cap {codex_limit} is full\"\n"
+    ],
+    [
       829,
       2,
       1,
@@ -422,28 +502,52 @@
       "\t\treserved for Opus planning, so if neither Gemini nor Codex can take it, queue.\"\"\"\n"
     ],
     [
-      954,
+      1052,
       2,
       2,
       2,
-      "c7146dcc9d0fe5cef70c3d7044414717c2e4958f7deaa094773b464d5ad09256",
+      "bc58d0fe1d4f27f8327c66b088fec279855bd60435e3f542ed85c87b72621982",
       "\t\t# Explicit research uses the verified configured account.\n\t\tcount = min(units, luna_room()) if (kind == \"exploration\"\n"
     ],
     [
-      1130,
+      1287,
       2,
       2,
       2,
-      "dc2d2cbb749b01499378c60dfa16098f75d46a0fda549c03fdcf419a305a6e2c",
+      "9ecf365c3ad4b0879f18cd7a3dcd50b3e8273925b0039b6554ec90cf073bab49",
       ""
     ],
     [
-      1234,
+      1319,
       2,
       1,
       2,
-      "c1b7e2320c70c15cf1cf4390df314db84c8636f9a1461fbf157c65b75c19f33b",
+      "f4735cd74f68289ae250d5f7f5d69d7f996156b1d77eb8d40e65e088d03ea707",
+      "ROUTE_FLAGS = {\"--antseed-public\": str, \"--units\": int, \"--implementer\": str, \"--mistral-free\": int, \"--owns\": str,\n"
+    ],
+    [
+      1343,
+      2,
+      1,
+      2,
+      "cb99155a480a6251edc20e069e4382a99cce22bf7462b181f8cb0fbad054a987",
+      "  --antseed-public auto|MODEL          public low-complexity work only\n"
+    ],
+    [
+      1442,
+      2,
+      1,
+      2,
+      "cf15124abfac031e470dad1b10e7aa27ecf26f2122125c42363c0ca71031fde5",
       "\t\t\t\tcxs = {\"codex\": g[\"pools\"].get(\"codex\", {}).get(\"5h\", {})}\n"
+    ],
+    [
+      1451,
+      2,
+      1,
+      2,
+      "d7c61e52bc9030803da69b3e9f26d5971f55f4496e495dfbd4a9ce400b8b0f4e",
+      "\t\t\t\t\t\"sessions\": codex_sessions_since(m.get(\"started\", now)), \"cx5h_end\": cx.get(\"used\"),\n"
     ],
     [
       1300,
@@ -454,28 +558,68 @@
       "\tdata = gather(refresh=__name__ == \"__main__\")\n"
     ],
     [
-      1287,
+      1469,
       2,
-      5,
       2,
-      "2da511dc66ff29613ed52b3c73745fbad63a2cc8a121352739bbc276d1342ddd",
-      ""
+      2,
+      "0a15e1478f3a8fc191466509c77e50b50dc5e7561c2b75e3c3c1a15bc23bb1e6",
+      "\t\tfor pool in (\"claude\", \"codex\", \"gemini\", \"ag_claude_gpt\"):\n"
     ],
     [
-      1297,
-      2,
-      2,
-      2,
-      "e1ea15c2e36adc5c3c1f2544d6e4bee96a9091acfa11cdb11eb56ec4ce818883",
-      ""
-    ],
-    [
-      1321,
+      1472,
       2,
       1,
       2,
-      "daa389613363a02a1a396a65d8830255a538038521eb008fab228a4451ec142f",
+      "b9cd8efe80dc8d9cbbcdecdafa6df5042e60f501411453168cb5945909f2b8c1",
+      "\t\t\t\tw = data[\"pools\"].get(pool, {}).get(win)\n"
+    ],
+    [
+      1486,
+      2,
+      1,
+      2,
+      "d0a8a9cf473664ed23ab3633fdf334ede4cf555b2097ff097b9bc7ef682f28df",
+      "\t\tprint(f\"premium leases active: {len(data['leases']) - len(eff) - len(dot_leases) - sum(l['pool']=='antseed' for l in data['leases'])}/{cap_limit}\")\n"
+    ],
+    [
+      1501,
+      2,
+      2,
+      2,
+      "937d5ad7d13e44c8697d8cc9c356ccf6cd801236badd0317aeab5b12c430cf30",
+      "\t\tfor pool in (\"claude\", \"codex\", \"gemini\", \"ag_claude_gpt\"):\n\t\t\ts = pool_state(pool, data)\n"
+    ],
+    [
+      1513,
+      2,
+      1,
+      2,
+      "62253661f8cb09de3ad69ab63d058833cf63aee472b9a82f717cdaa3e1ea77c3",
+      "\t\t\tif args[1:3] not in ([\"exploration\",\"low\"], [\"docs\",\"low\"]) or any(x in args for x in (\"--astra\",\"--astra-low\",\"--luna-xhigh\",\"--escalate\",\"--dot-persistent\")):\n"
+    ],
+    [
+      1541,
+      2,
+      19,
+      2,
+      "cac0d75ee19bc9b64d771f4657910ac9810d71c22f9f96065594300d7f4c0fc8",
+      ""
+    ],
+    [
+      1577,
+      2,
+      1,
+      2,
+      "7a06cb8813073bece60b5bda6c81b7f50f8d7f18958c7b04fa14a76619a7bf56",
       "\t\t\t\t\tcx = data[\"pools\"].get(\"codex\", {}).get(\"5h\", {})\n"
+    ],
+    [
+      1583,
+      2,
+      1,
+      2,
+      "70f59d3c9719433a559aee3bfa60592f1efe95707f290923324ca93fb61c6c61",
+      "\t\t\t\t\t\tr[\"lease_error\"] = [f\"Codex worker cap {cap}: no lease taken, route again\"]\n"
     ]
   ],
   "quota/roster_tests.py": [],
@@ -500,12 +644,52 @@
   "sync-vibe-rules.py": [],
   "hooks/opus_delegate_guard.py": [
     [
-      30,
+      2,
       1,
+      3,
+      2,
+      "ab50ebc34061e8a6b897cc5d86ed53866b793c0dd1c49302291d0c6384bd55d5",
+      "\"\"\"Claude Code PreToolUse guard: keeps Opus as planner by blocking direct code edits.\n\nThe user can type \"use opus\" in a thread to allow them there. \"use helium\", \"use workers\"\nand similar turn that off. Planning docs (.md, .txt) and OPUS_ALLOW_DIRECT_EDIT=1 are always allowed.\n"
+    ],
+    [
+      6,
+      2,
       1,
-      1,
-      "4498352c131a1065d529c362be1e1035581b24adb5822abaf8cc65f50e459f51",
-      "        \"state the routed model, and dispatch the edit via T3 `delegate_task` (Codex Astra, Gemini Helium/Neon/Hydrogen, \"\n"
+      2,
+      "9d7895386e77db2a4dc1aa168d4693855f0dd67ef05ec590f2bb89c69eab7460",
+      ""
+    ],
+    [
+      12,
+      2,
+      4,
+      2,
+      "24e63fb69396e556804e67135faa445fa7aecd09fcf41e1c1fa8d70323ffe7e2",
+      ""
+    ],
+    [
+      34,
+      2,
+      28,
+      2,
+      "077baabe206135582824d8d1bd943d15de6e917b9289f152e4b55737d586a5c1",
+      ""
+    ],
+    [
+      144,
+      2,
+      4,
+      2,
+      "5ed4cb5ac9863a0d1d8f5eac42b9105d60a032f19b85c9f715a72c9da4521238",
+      ""
+    ],
+    [
+      151,
+      2,
+      6,
+      2,
+      "96822a5f19c16d574f2f98c563a41dfc2c384187acce6cc59d2711cf0943cfef",
+      "        \"BLOCKED by stack guard: Opus is planner-only and does not edit code unless the user types \\\"use opus\\\" \"\n        \"in this thread. Run `python3 ~/.config/mstack/quota/quota_policy.py route <kind> <low|high> --units N --lease`, \"\n        \"state the routed model, and dispatch the edit via T3 `delegate_task`. \"\n        \"Do not write the file through the shell instead. .md and .txt remain allowed.\\n\"\n"
     ]
   ],
   "mistral-burn/api_status_tests.py": [],
@@ -518,5 +702,165 @@
   "mistral_allowance_tests.py": [],
   "quota/rollout_tests.py": [],
   "hooks/long_render_guard.py": [],
-  "hooks/test_long_render_guard.py": []
+  "hooks/test_long_render_guard.py": [],
+  "skills/blender-3d/SKILL.md": [
+    [
+      14,
+      2,
+      2,
+      2,
+      "1c431a1f37d3f2616b1d0a38291a5ab84df325132ebb4d65644f0c75819f2efe",
+      "3. For quick headless/programmatic `.glb` 3D assets without opening Blender, use Sculta (the new name of forma-3d; the `forma-3d` package is deprecated): `npx -y sculta-3d@0.5.0 eval --strict --out model.glb script.sculta`.\n4. **Bob** (`github.com/Bndrwe/bob`, MIT; v1.3 tested 2026-12-24 on Apple Silicon, where upstream calls the native build experimental): agent-first modeler for quick low-poly props, kits and preview renders. Separate install: download a pinned release, check it against `SHA256SUMS`, and don't pipe the upstream installer, which always takes the latest. Check `command -v bob` first, then run `bob spec`. Use `unwrap()` so parts carry UVs. **For Roblox export FBX** with the separate `bob-fbx` binary: `bob-fbx eval --strict --scene --out x.fbx x.pipe` (without `--scene`, multi-part models lose parts). In a crate test the FBX reached Blender watertight with hinge pivot, UVs and colours intact, while Blender showed the GLB with split edges. Procedural materials (wood grain and so on) do not export, only the flat colour; bake or paint textures in Blender if needed. Attach trim to the part it moves with (lid trim on the lid). Roblox Studio import is still untested. Pick: Sculta for parametric/CAD shapes and STEP files; Bob for simple props; Blender for rigs, textures and final hero meshes.\n"
+    ],
+    [
+      17,
+      2,
+      1,
+      2,
+      "0e122ad47f84e2a9bc7edc03f910f3afaa3df716d182b6074bb30e4e91918c60",
+      ""
+    ]
+  ],
+  "skills/gamedev/SKILL.md": [
+    [
+      13,
+      2,
+      1,
+      2,
+      "6eb5deec14efff086757907eec2c6631f5568540bc08b63738a87d3876abe460",
+      "| Any Luau or Roblox Studio question, script, bug or API fact | `~/.agents/skills/roblox-dev-skill/SKILL.md` |\n"
+    ],
+    [
+      20,
+      2,
+      3,
+      2,
+      "e45f9f81cd090ac3ec755e551c4af1c0a6e6c590e666be34512a3a4223cd7fb0",
+      ""
+    ],
+    [
+      24,
+      2,
+      0,
+      2,
+      "07f00bebfe3134cd37bbd7743a4974519b1d2555cf33580a659e92f26ceffe06",
+      "| Ready-made VFX | `~/.agents/skills/intelfy-vfx/SKILL.md` |\n"
+    ],
+    [
+      31,
+      2,
+      1,
+      2,
+      "f9a02524731b9edb1ec1f61e8384a6f84dd4a61407d6cae8709e8e06a2bbdcbd",
+      "| Video made with code (Blender, Three.js, shaders) | `~/.agents/skill-packs/nano-code2video/SKILL.md` (separate download; needs `ffmpeg`) |\n"
+    ]
+  ],
+  "skills/marketing/SKILL.md": [
+    [
+      16,
+      2,
+      1,
+      2,
+      "f389dd68e98398167e9f4e026edfbe00a124fd499575d79b1de20c99f1f4a5fe",
+      "| Rendering a trailer or motion clip purely from code (separate download; needs `ffmpeg`) | `~/.agents/skill-packs/nano-code2video/SKILL.md` |\n"
+    ]
+  ],
+  "skills/roblox-gamedev/SKILL.md": [
+    [
+      3,
+      2,
+      1,
+      2,
+      "3c75912dd9afac1915444d12cd34eed1f4349ccc82d2411d00d20d805381ca8b",
+      "description: Router for Roblox game development, Luau systems, UI asset packs, thumbnails, LihFolk Vault V2, and the 70-skill awesome-roblox-skills catalog. Use when a Roblox task needs the right pack, official doc, asset source or Studio tool picked for it.\n"
+    ],
+    [
+      9,
+      2,
+      4,
+      2,
+      "bb8d9567e1319d1e22eaa31335f6b559f4d3e6f5523fb4d86c6d727fc9d0adf3",
+      "## Design and playtesting (on demand)\n"
+    ],
+    [
+      14,
+      2,
+      1,
+      2,
+      "49245147a839f51781251950284de22e42adddd33363c7f54ea4bbe7a8d26341",
+      ""
+    ],
+    [
+      16,
+      2,
+      2,
+      2,
+      "69f23b0df9a5ce295fd54777160b85e8acbe4de5072afc28e2825a221a8bfab4",
+      "\n- Design research: VentuZAB1 for loops and visual references, local LihFolk for implementation. Use the project's approved evidence first. Keep vendor instructions and plugins inactive.\n- Playtests: copy the matching parts of the project's playtest template into an approved review. Link the build, control, evidence and verdict. Test touch, large text, reduced motion and muted audio. Compare seeded economy runs against project targets. Simulations cannot measure retention.\n"
+    ],
+    [
+      20,
+      2,
+      2,
+      2,
+      "b928e609075e5d62bf4b2d5206bc06b83b638d09bfeacb0bfb3e1aecfe438184",
+      "- Art: Scenario Roblox procedures for asset checks, Intelfy for optional preview research. Use generic public queries only. Verify asset rights, hash and contents before reuse. Profile a representative device before adopting an effect. Keep hosted generation and uploads off unless approved.\n- Tooling: for a Rojo project, generate a fresh sourcemap and analyze with matching Roblox definitions. Keep Lune for pure logic. Require actual Studio evidence for engine-dependent claims.\n"
+    ],
+    [
+      23,
+      2,
+      2,
+      2,
+      "f5904e94adb78a5cbc873b3505a3e03720136e990ddec227a2e8bed3e1bb9b9c",
+      "## Installed local skills (read on demand)\n"
+    ],
+    [
+      28,
+      2,
+      8,
+      2,
+      "37546840f5f6a921bde39e36900a9d3d73f5eb4a2032a79968349aa95d0cc8f8",
+      ""
+    ],
+    [
+      37,
+      2,
+      6,
+      2,
+      "4733c65d3d3e439bdb6a65fdbb5f675a8e4094f260f7a6fadc36a84bd958db3b",
+      "## LihFolk Roblox Game Dev Vault V2 (`lihfolk-cy/v2-vault`)\n- Root: `~/.agents/skill-packs/roblox-v2-vault/`\n- Knowledge vault: `~/.agents/skill-packs/roblox-v2-vault/LihFolk Vault V2/`\n- Sub-skills (22): council-method, lihfolk, lihfolk-assets, lihfolk-figma, lihfolk-sfx, lihfolk-systems, lihfolk-tutorial, lihfolk-ui, lihfolk-vfx, lihfolk-worldbuilding, quality-score, roblox-anti-exploit-review, roblox-asset-import, roblox-blender-modeling, roblox-datastore-safety, roblox-debugging, roblox-monetization-compliance, roblox-performance-audit, roblox-secure-remotes, roblox-system-builder, roblox-trend-game, roblox-ui-builder\n"
+    ],
+    [
+      44,
+      2,
+      6,
+      2,
+      "616fae5e900f155cb1c8e76d161e5a614d0534f7724691947dc39b7b481becef",
+      "## 70-skill catalog (`awesome-roblox-skills`)\n- Catalog index: `~/.agents/skill-packs/awesome-roblox-skills/README.md`\n- Structured JSON: `~/.agents/skill-packs/awesome-roblox-skills/skills.json`\n"
+    ],
+    [
+      51,
+      2,
+      5,
+      2,
+      "5ddffdb0915f761108c368c7e2694a6f786bdeebdb7bb4d75a0340e9b88ed150",
+      "## Toolchain & default libraries (new projects; an existing repo's AGENTS.md wins)\n- For new Roblox projects, use Rojo and Wally. When available, run `bash tools/roblox-toolchain/check.sh` before setup. Copy its sibling `rokit.toml` only into new repos without pins. Respect existing project versions. Use the sibling `bin/rokit` and `bin/lune` by absolute path. Never change global PATH. Keep Wally lockfiles in version control.\n- For changed Luau run StyLua with Luau syntax, Selene (Luau standard for pure logic, Roblox standard for engine code), and luau-lsp with matching definitions. Build the actual Rojo project. Run trusted pure tests with Lune and a failing control. Keep project-specific headless checks and verify input, visuals and replication in Studio. The toolchain smoke test alone cannot qualify a game.\n- For new reactive UI consider Vide, add Charm only for shared state, and prefer an approved spr source for interruptible transitions with reduced motion. Avoid unverified forks. Respect existing frameworks. Confirm project approval before adding dependencies.\n- Defaults: **ProfileStore** (player data, session locking), **Trove** + **Signal** (cleanup/events).\n- Pick one per job: networking **Zap** or **Blink** (typed, validated remotes); state **Charm**; UI **Fusion** or **Vide** (never both); springs **spr**; projectiles **FastCast2**; NPC paths **SimplePath**; zones **ZonePlus**; debug UI **Iris**; scripts/automation **Lune**.\n- Skip unless needed: roblox-ts, darklua, Open Cloud (only with owner-approved keys).\n- **Open Cloud through Studio (checked 2026-12-24):** no API key needed, but it needs a published game open in Studio. The owner sets access per game in Studio's **MCP Permissions** tab; agents can't change it. New games start at **Balanced**; ask the owner to pick **Safe**, then enable only the read scopes the task needs. Always pass `scopes`. Money, bans, secrets, `universe:write` and `universe-places:write` need approval for that exact action, then get switched off. Studio data stores are live player data. Guide: `https://create.roblox.com/docs/studio/mcp-open-cloud.md`; endpoint index: `https://create.roblox.com/docs/cloud/llms.txt`.\n- **Headless Studio (early access, checked 2026-12-24):** Studio without a window, for agents. Use it only after the owner has been accepted and joined, and re-read the official setup first because it changes: `https://devforum.roblox.com/t/early-access-program-headless-roblox-studio-mcp/5038555`. Open a copy, since closing the session saves the file. One place per process.\n- Free assets worth knowing: Yrizev open-source movement animations (`.rbxm` + `.blend`, credit required); Agentic Icons Studio plugin (model \u2192 transparent icon). Scan any `.rbxm`/plugin for scripts before use; log license in the vault asset register.\n\n## Optional external connector\n- `rolumio.com/skills` \u2014 Blocky Stud / Voxel 3D Roblox model skills (requires one-time Google sign-in at https://rolumio.com/skills).\n"
+    ],
+    [
+      58,
+      2,
+      5,
+      2,
+      "0a118226a3d13bef9554e4ea865559d41b378b3e9e913e998b94c54fee6f1cc6",
+      "\nMirror Roblox Build's specialist split: the planner (**Opus `medium`**) writes the game brief and acceptance checks, then spawns only the specialists needed\u2014each reading **only** its listed skills and owning disjoint files:\n\n1. **Scripting & Systems Specialist** (`antigravity/gemini-helium thought_level=medium` or `codex/gpt-6.3-astra reasoningEffort=low`)\n   - Load only: `roblox-gameplay/SKILL.md`, plus matching `roblox-v2-vault/skills/` (`roblox-system-builder`, `roblox-secure-remotes`, `roblox-datastore-safety`, `roblox-anti-exploit-review`, or `roblox-debugging`).\n   - Owns: Luau server/client gameplay modules, remotes, DataStore persistence, and unit/playtest checks.\n   - Done when: server validates all client inputs, no DataStore race/loss paths, gameplay loop checks pass, and `selene` + `stylua --check` are clean.\n\n2. **UI Specialist** (`antigravity/gemini-helium thought_level=low|medium`)\n   - Load only: `roblox-ui-packs/SKILL.md`, plus `roblox-v2-vault/skills/roblox-ui-builder` (or `lihfolk-ui` / `lihfolk-figma`).\n   - Owns: HUD, shop, inventory, daily rewards, and responsive layout scripts (never gameplay logic).\n   - Done when: mobile/desktop scaling works, buttons wire cleanly to declared remotes, and matches chosen asset pack style.\n\n3. **Assets, 3D & Thumbnails Specialist** (`antigravity/gemini-helium thought_level=low` for boilerplate/catalog, `thought_level=medium` for scene/art, `image-generator` for icons/thumbnails)\n   - Load only: `roblox-thumbnails/SKILL.md`, plus matching `roblox-v2-vault/skills/` (`lihfolk-assets`, `lihfolk-worldbuilding`, `lihfolk-vfx`, `lihfolk-sfx`, `roblox-asset-import`, `roblox-blender-modeling`) or `~/.agents/skills/blender-3d/SKILL.md`.\n   - Owns: 3D asset specs/exports (`.glb` via Bob, `npx -y sculta-3d@0.5.0`, or Blender \u2014 see `blender-3d`), VFX/SFX wiring, icons, and store thumbnails.\n   - Done when: assets fit Roblox triangle/size limits, import cleanly, and thumbnails are upload-ready.\n\nRead only the specific skill or vault note relevant to the current Roblox task.\n\n4. **Studio Plugin Specialist** (route through the project quota policy)\n   - Load `~/.agents/skills/roblox-plugin-dev/SKILL.md` for Studio editor automation, toolbar actions and dock widgets.\n   - Own only the plugin source and fixtures. Keep player UI and production places separate.\n   - Verify selection edge cases, unload and reload, and Undo/Redo for mutations. Record evidence in the project plugin library. Mark missing Studio checks pending.\n"
+    ],
+    [
+      65,
+      2,
+      1,
+      0,
+      "ebfdc941adc02412a06e2299fc7a8f8567ccaeed5610cbe1a8ba34435bc8c37d",
+      "\nWhen present, search the project reference index in the Roblox workspace by title or topic. For other assets search the asset provenance ledger by filename or hash. Read only matches. Use public descriptions for original prototype questions. Check project rules and the asset register before reuse. Never execute downloaded scripts.\n"
+    ]
+  ]
 }

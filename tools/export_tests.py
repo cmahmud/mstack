@@ -1,5 +1,6 @@
 """Offline tests for tools/export.py. Run: python3 -B tools/export_tests.py"""
 import contextlib
+import hashlib
 import io
 import json
 import sys
@@ -98,6 +99,18 @@ class ExportTests(unittest.TestCase):
         self.assertEqual((out / refs[1]).read_text(), "minutes\n")
         for rel in refs[2:]:
             self.assertEqual((out / rel).read_text(), f"asset {rel[len('skills/'):]}\n")
+
+    def test_skill_edits_apply_and_fail_when_stale(self):
+        name = "skills/gamedev/SKILL.md"
+        out = self.root / "out"
+        digest = hashlib.sha256(b"gamedev body\n").hexdigest()
+        self.manifest[name] = [[1, 0, 1, 0, digest, "public body\n"]]
+        self.run_main(*self.common_args(out), "--only", name)
+        self.assertEqual((out / name).read_text(), "public body\n")
+        self.write(self.skills / "gamedev/SKILL.md", "changed body\n")
+        with self.assertRaisesRegex(ValueError, "missing or ambiguous"):
+            self.run_main(*self.common_args(out), "--only", name)
+        self.assertEqual((out / name).read_text(), "public body\n")
 
     def test_only_writes_just_match(self):
         out = self.root / "out"

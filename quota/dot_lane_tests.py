@@ -3,6 +3,7 @@ import contextlib, io, json, os, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 
 now = time.time()
 total, fails = 0, []

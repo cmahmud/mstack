@@ -63,6 +63,7 @@ DEMAND_FLOOR = {"5h": 4.0, "7d": 0.2}     # pp/h assumed even when the recent bu
 FALLBACK_DEMAND = {"5h": 8.0, "7d": 100 / 168}  # pp/h when history is insufficient: weekly even pace; 5 h twice the floor
 SPARE_MIN_7D = 3.0                         # weekly pp forecast to expire unused before proactive (surplus) work starts
 PER_POOL_CAP, GLOBAL_PREMIUM_CAP = 3, 3
+CODEX_WORKER_CAP = 2  # Codex workers at once; Luna has its own cap
 LEASE_TTL_S = 2 * 3600
 MISTRAL_CAP = 6           # status.py's global slot cap; an untrustworthy probe means the pool is full
 # Luna efficient-worker pool: its own concurrency cap, separate from the premium cap, still charged to Codex quota.
@@ -324,6 +325,31 @@ def _iso(s):
 	return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
 
 
+TEMPORARY_CAP = HERE / "temporary_premium_cap.json"
+
+
+def _temporary_limits(now):
+	default = (GLOBAL_PREMIUM_CAP, 1, None, CODEX_WORKER_CAP)
+	if TEMPORARY_CAP is None:
+		return default
+	try:
+		cfg = json.loads(TEMPORARY_CAP.read_text())
+		cap, expires = cfg["cap"], cfg["expires"]
+		if type(cap) is not int or not GLOBAL_PREMIUM_CAP <= cap <= 8:
+			return default
+		if not isinstance(expires, str) or not expires.endswith("Z") or "T" not in expires or not 0 < _iso(expires) - now <= WINDOW_S["7d"]:
+			return default
+		slots, codex = cfg.get("gemini_slots"), cfg.get("codex_cap")
+		return (cap, slots if type(slots) is int and 1 <= slots <= 3 else 1, expires,
+			codex if type(codex) is int and CODEX_WORKER_CAP <= codex <= 8 else CODEX_WORKER_CAP)
+	except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError):
+		return default
+
+
+def premium_cap(now):
+	return _temporary_limits(now)[0]
+
+
 def _slope(pts):
 	pts = sorted(pts)
 	if len(pts) < 2 or pts[-1][0] - pts[0][0] < 600:
@@ -525,6 +551,15 @@ def luna_stage(recs):
 	if len(last) == 10 and sum(map(ok, last)) < 8:
 		i = max(0, i - 1)
 	return LUNA_STAGES[i]
+
+
+def codex_cap(now):
+	return _temporary_limits(now)[3]
+
+
+def codex_workers(leases):
+	"""Active Codex leases. Luna is not counted."""
+	return sum(str(l.get("pool", "")).startswith("codex") and not is_efficient(l) for l in leases)
 
 
 import select
@@ -827,7 +862,8 @@ def pool_state(pool, data):
 	if any(w.get("inactive") for w in ws.values()):
 		notes.append("inactive window(s) start on first use: " + ", ".join(win for win, w in ws.items() if w.get("inactive")))
 	if not reasons:
-		return {**base, "state": "ok", "slots": max(0, 1 - len(leased)), "notes": notes}
+		limit = _temporary_limits(now)[1] if pool == "gemini" else 1
+		return {**base, "state": "ok", "slots": max(0, limit - len(leased)), "notes": notes}
 	fit = min(head["5h"] / cheapest["5h"], spare["7d"] / cheapest["7d"])
 	slots = max(0, min(PER_POOL_CAP, math.floor(fit / 1.5)) - len(leased))
 	return {**base, "state": "surplus", "slots": slots, "notes": notes + reasons}
@@ -895,11 +931,17 @@ def admission_gate(plan, kind, data, st):
 def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra=False, astra_low=False, escalate=False,
 		owns=None, luna_xhigh=False, no_dot=False, dot_persistent=False, _dot_reserved=0, _skip_dot=False):
 	st = {p: pool_state(p, data) for p in ("claude", "codex", "gemini")}
-	global_left = max(0, GLOBAL_PREMIUM_CAP - sum(not is_efficient(l) and l.get("pool") not in ("dot","antseed") for l in data["leases"]))
+	cap_limit = premium_cap(data["now"])
+	global_left = max(0, cap_limit - sum(not is_efficient(l) and l.get("pool") not in ("dot","antseed") for l in data["leases"]))
 	mem = data.get("mem_level", 1)
 	total = TOTAL_WORKER_CAP if mem < 2 else TOTAL_WORKER_CAP // 2 if mem < 4 else 0
 	all_left = max(0, total - sum(lease_workers(l) for l in data["leases"]) - data.get("mistral_busy", 0) - _dot_reserved)
 	why, plan = [], []
+	codex_limit = codex_cap(data["now"])
+	codex_left = max(0, codex_limit - codex_workers(data["leases"]))
+	codex_full = f"Codex worker cap {codex_limit} is full"
+	if not codex_left and kind != "architecture":
+		why.append(f"{codex_full}: no new Codex worker")
 	m = data.get("mistral")
 	mistral_ok = bool(m) and not m["payg"] and m["left_usd"] > 2
 	if m and m["payg"]:
@@ -910,8 +952,9 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 		weekly capacity forecast to expire unused goes first (stable: the listed quality order breaks ties)."""
 		for t in sorted(choices, key=lambda t: -st[pool_of(t)].get("spare", {}).get("7d", 0) if st[pool_of(t)]["state"] == "surplus" else 0):
 			s = st[pool_of(t)]
-			if s["state"] == "surplus" and s["slots"] > 0 and global_left > 0:
-				return t, min(s["slots"], global_left)
+			room = min(global_left, codex_left) if pool_of(t) == "codex" else global_left
+			if s["state"] == "surplus" and s["slots"] > 0 and room > 0:
+				return t, min(s["slots"], room)
 		return None, 0
 
 	# Haiku-sized work: lightweight exploration/log analysis, docs, tests, bounded edits.
@@ -948,7 +991,7 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 			return QUEUE
 		cands = [T["helium_low"], T["astra_low"]] if complexity == "low" else [T["astra_low"], T["helium"]]
 		elig = [t for t in cands if st[pool_of(t)]["state"] in ("ok", "surplus") and st[pool_of(t)]["slots"] > 0
-			and admission_gate([(t, 1)], kind, data, st)[0] == [(t, 1)]]
+			and (codex_left > 0 or pool_of(t) != "codex") and admission_gate([(t, 1)], kind, data, st)[0] == [(t, 1)]]
 		if elig:
 			return max(elig, key=lambda t: st[pool_of(t)]["spare"]["7d"])
 		return QUEUE
@@ -974,6 +1017,8 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 		"debug": T["glm_high"], "critical": T["glm_high"], "exploration": T["ds_off"], "test": T["ds_off"], "docs": T["glm_low"]}
 	shadow = None
 
+	gemini_full = st["gemini"]["state"] == "ok" and not st["gemini"]["slots"]
+
 	def review_survivors(exclude):
 		"""Adaptive reviewer candidates that survive every check, in dispatch order: candidates whose pool has
 		surplus headroom first (opportunity cost), otherwise the fixed list order - Opus is deliberately not
@@ -991,6 +1036,9 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 				continue
 			mat, _ = admission_gate([(c, 1)], "review", data, st)
 			if mat != [(c, 1)]:
+				continue
+			if pool_of(c) == "codex" and m != "codex/gpt-6-luna" and codex_left <= 0:
+				cap_only = True
 				continue
 			if m != "codex/gpt-6-luna" and global_left <= 0:
 				cap_only = True
@@ -1109,8 +1157,9 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 				shadow = survivors[1]
 			plan = [(target, 1)]
 		elif cap_only:
-			# The shared premium cap holds for reviews too: wait for a lease to end rather than run a fourth premium agent.
-			why.append(f"all {GLOBAL_PREMIUM_CAP} premium leases are taken: the review waits")
+			# The shared premium cap holds for reviews too: wait for a lease to end when all premium slots are taken.
+			why.append(f"{codex_full}: the review waits" if not codex_left and global_left > 0 else
+				f"all {cap_limit} premium leases are taken: the review waits")
 			plan = [(QUEUE, 1)]
 		else:
 			why.append("no independent reviewer has quota: ask the user")
@@ -1152,12 +1201,13 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 				plan.append((QUEUE, left))
 	else:
 		if astra:
-			if st["codex"]["state"] in ("ok", "surplus") and global_left > 0:
+			if st["codex"]["state"] in ("ok", "surplus") and global_left > 0 and codex_left > 0:
 				plan = [(T["astra_medium"], 1)]
 				why.append("Astra medium on demand for an exceptionally difficult task (not benchmarked)")
 			else:
 				plan = [(QUEUE, 1)]
-				why.append("Astra requested but Codex quota is unknown or blocked: the unit queues (Opus only plans)")
+				why.append("Astra requested but Codex quota is unknown or blocked: the unit queues (Opus only plans)" if codex_left
+					else f"Astra requested but {codex_full}: the unit queues")
 		else:
 			if kind == "critical":
 				p, n = premium(T["astra_low"], T["helium"])  # Opus only plans; Astra Low is the default Codex tier
@@ -1167,9 +1217,9 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 				p, n = premium(T["helium"]) if complexity == "high" else (None, 0)
 			else:
 				p, n = (None, 0) if complexity == "low" else premium(T["astra_low"], T["helium"])
-			default = {"ui": (T["helium_low"] if complexity == "low" else T["helium"]) if st["gemini"]["state"] != "blocked"
+			default = {"ui": (T["helium_low"] if complexity == "low" else T["helium"]) if st["gemini"]["state"] != "blocked" and not gemini_full
 					else QUEUE,
-				"debug": T["astra_low"] if complexity == "high" and st["codex"]["state"] != "blocked" else T["glm_high"]}.get(kind, mistral[kind])
+				"debug": T["astra_low"] if complexity == "high" and st["codex"]["state"] != "blocked" and codex_left > 0 else T["glm_high"]}.get(kind, mistral[kind])
 			if default.startswith("acpRegistry") and not mistral_ok:
 				default = fallback()
 			left = units
@@ -1211,12 +1261,14 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 			if t in (QUEUE, "ask the user"):
 				capped.append((t, n)); continue
 			prem = model_of(t) != "codex/gpt-6-luna" and pool_of(t) in ("claude", "codex", "gemini")
-			take = min(n, all_left, room if prem else n)
-			all_left -= take; room -= take if prem else 0
+			codex = prem and pool_of(t) == "codex"
+			take = min(n, all_left, room if prem else n, codex_left if codex else n)
+			all_left -= take; room -= take if prem else 0; codex_left -= take if codex else 0
 			capped += [(t, take)] if take else []
 			if n > take:
 				capped.append((QUEUE, n - take))
-				why.append(f"all {GLOBAL_PREMIUM_CAP} premium leases are taken: {t} waits" if prem and room <= 0 and all_left > 0 else
+				why.append(f"{codex_full}: {t} waits" if codex and codex_left <= 0 and room > 0 and all_left > 0 else
+					f"all {cap_limit} premium leases are taken: {t} waits" if prem and room <= 0 and all_left > 0 else
 					f"aggregate worker cap {total} (memory pressure {mem}) reached: {t} waits")
 		plan = capped
 		plan, gate = admission_gate(plan, kind, data, st)
@@ -1475,7 +1527,10 @@ def main():
 			print(f"mistral: ${m['left_usd']:.2f} left | payg={m['payg']}")
 		eff = [l for l in data["leases"] if is_efficient(l)]
 		dot_leases = [l for l in data["leases"] if l.get("pool") == "dot"]
-		print(f"premium leases active: {len(data['leases']) - len(eff) - len(dot_leases) - sum(l['pool']=='antseed' for l in data['leases'])}/{GLOBAL_PREMIUM_CAP}")
+		cap_limit, _, expires, *_ = _temporary_limits(data["now"])
+		if expires:
+			print(f"temporary premium limit expires: {expires}")
+		print(f"premium leases active: {len(data['leases']) - len(eff) - len(dot_leases) - sum(l['pool']=='antseed' for l in data['leases'])}/{cap_limit}")
 		recs = read_telemetry()
 		cal = luna_calibration(recs)
 		print(f"luna leases active: {len(eff)}/{data['luna_stage']} (ramp {'/'.join(map(str, LUNA_STAGES))}) | memory pressure {data['mem_level']}"
@@ -1551,11 +1606,15 @@ def main():
 					meta = {"started": time.time(), "mem": data["mem_level"], "rss": codex_rss_mb(),
 						"cx5h": cx.get("used"), "cx5h_obs": cx.get("observed_at"), "cx5h_reset": cx.get("resets_at")}
 					new = lease_plan(r["plan"], groups, meta, sum(map(is_efficient, box["leases"])))
-					mark_codex_overlap(box["leases"], new)
-					box["leases"].extend(new)
-					r["leases"] = [l["id"] for l in new]
-					r["release_with"] = (f"python3 {__file__} release <id> --outcome ok|fail [--retries N] when each worker ends; "
-						f"renew <id> only while T3 shows it still running") if new else None
+					cap = codex_cap(time.time())
+					if codex_workers(new) and codex_workers(box["leases"] + new) > cap:  # last check, under the lock
+						r["lease_error"] = [f"Codex worker cap {cap}: no lease taken, route again"]
+					else:
+						mark_codex_overlap(box["leases"], new)
+						box["leases"].extend(new)
+						r["leases"] = [l["id"] for l in new]
+						r["release_with"] = (f"python3 {__file__} release <id> --outcome ok|fail [--retries N] when each worker ends; "
+							f"renew <id> only while T3 shows it still running") if new else None
 		print(json.dumps(r, indent=1))
 		sys.exit(2 if r.get("lease_error") else 0)
 	print(__doc__)

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 
 NOW = 1_800_000_000.0
 

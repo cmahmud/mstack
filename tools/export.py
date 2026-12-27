@@ -80,10 +80,14 @@ def build(source, skills, private, roblox_root, only=None):
                 raise ValueError(f"--only {value} matches no allowlisted export file")
             wanted |= matched
     stale = []
-    for name, changes in manifest.items():
+    # Skill files are copied whole unless edits.json lists them under their public path.
+    paths = {name: source / name for name in manifest}
+    paths.update({f"skills/{skill}/SKILL.md": skills / skill / "SKILL.md" for skill in SKILLS})
+    paths.update({"skills/" + name: skills / name for name in ASSETS})
+    for name, path in paths.items():
         if name not in wanted:
             continue
-        text = normalize((source / name).read_text(), private)
+        text = normalize(path.read_text(), private)
         if name == "AGENTS.global.md":
             text = re.sub(r"<!-- BEGIN [^\n]+-->\n## Temporary:.*?<!-- END [^\n]+-->\n?", "", text, flags=re.S)
             sonnet = "## Temporary: Sonnet 5.6 worker (2x Claude usage)"
@@ -92,20 +96,11 @@ def build(source, skills, private, roblox_root, only=None):
                           text, flags=re.M | re.S)
             text = text.rstrip() + "\n"
         try:
-            files[name] = edit(name, text, changes)
+            files[name] = edit(name, text, manifest.get(name, []))
         except ValueError as exc:
             if only is not None:
                 raise
             stale.append(str(exc))
-    for skill in SKILLS:
-        name = f"skills/{skill}/SKILL.md"
-        if name not in wanted:
-            continue
-        files[name] = normalize((skills / f"{skill}/SKILL.md").read_text(), private)
-    for name in ASSETS:
-        if "skills/" + name not in wanted:
-            continue
-        files["skills/" + name] = normalize((skills / name).read_text(), private)
     # Only the portable smoke fixture. Never export games, vault notes, binaries or vendor packages.
     for name in ROBLOX_FILES:
         path = Path("tools/roblox-toolchain") / name

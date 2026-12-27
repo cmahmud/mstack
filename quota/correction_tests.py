@@ -6,6 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from quota_policy import check_identity, pool_state, route, admission_gate, effective_reserve, demand_rate, T, QUEUE, \
 	WINDOW_S, model_of
 
+import quota_policy as qp
+qp.TEMPORARY_CAP = None
+
 NOW = 1_800_000_000.0
 H5, D7 = WINDOW_S["5h"], WINDOW_S["7d"]
 results = []

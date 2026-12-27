@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 
 NOW = 1_800_000_000.0
 ASTRA = "codex/gpt-6.3-astra"
@@ -165,6 +166,7 @@ CONTEND = r"""
 import sys, time; sys.path.insert(0, sys.argv[2])
 from pathlib import Path
 import quota_policy as qp
+qp.TEMPORARY_CAP = None
 qp.LEASES = Path(sys.argv[1]); NOW = time.time()
 ws = lambda pool, u: {"5h": {"pool": pool, "window": "5h", "used": u, "resets_at": NOW + 3600, "observed_at": NOW, "verified": True, "why_unverified": [], "rate": None},
 	"7d": {"pool": pool, "window": "7d", "used": 60, "resets_at": NOW + 3 * 86400, "observed_at": NOW, "verified": True, "why_unverified": [], "rate": None}}
