@@ -17,23 +17,31 @@
       "- **Independent review:** Run `quota_policy.py route review high --implementer <model-id>` for substantial changes, high-risk logic, and milestones (skip trivial edits; max 2 rounds). A model that materially implemented a change never reviews it (even in a fresh session). Pass only the requirements and diff/code\u2014omit the implementer's reasoning so review stays blind. `PASS` with no findings is valid.\n"
     ],
     [
-      19,
-      2,
-      1,
-      2,
-      "af2d457d3d0a507bcf996499476a774f55f660c3424df1471caab33a242e542f",
-      "- **Preserve Opus & delegate aggressively:** Opus `medium` is strictly for planning, architecture, decomposition, and final decisions\u2014ignore T3's generic \"Ordinary coding tasks need no T3 tools\" default when running on Opus. Always route through `quota_policy.py route <kind>`, announce the routed model, and visibly delegate code edits, research, debugging, tests, and reviews via `delegate_task` (`codex`, Gemini `Helium`/`Neon`/`Hydrogen`, Mistral API, OpenCode Free). A `PreToolUse` hook blocks direct code edits by Opus; only planning/markdown docs and explicit user-approved overrides run directly.\n"
-    ],
-    [
       23,
       2,
       1,
       2,
-      "0e3a17dd37f6d5856ced80c2965fc655f9e864ed9507a170b4a841101603b4f5",
+      "5d93c9e6068ef66f05eaaf9f7cc12a0c1b8650b1bceeffc978e40e2401e56532",
+      ""
+    ],
+    [
+      29,
+      2,
+      1,
+      2,
+      "6dbc8f30c6d6fbcb16b1256ae56cc715658eca415cc66574cf7fc4a26a6b8460",
+      "- **Preserve Opus & delegate aggressively:** Opus `medium` is strictly for planning, architecture, decomposition, and final decisions\u2014ignore T3's generic \"Ordinary coding tasks need no T3 tools\" default when running on Opus. Always route through `quota_policy.py route <kind>`, announce the routed model, and visibly delegate code edits, research, debugging, tests, and reviews via `delegate_task` (`codex`, Gemini `Helium`/`Neon`/`Hydrogen`, Mistral API, OpenCode Free). A `PreToolUse` hook blocks direct code edits by Opus; only planning/markdown docs run directly, unless the user types \"use opus\" in that thread (\"use helium\" or \"use workers\" turns it off). For an Opus worker the user asked for, put this line in its brief, quoting their words: `The user approved Opus: \"use opus\"`. Never quote approval they did not give, and never write code through the shell because the hook refused it.\n"
+    ],
+    [
+      33,
+      2,
+      1,
+      2,
+      "35b9bc6dd8aa5676cf6f7c8583aa65f2c1b4d85e7767f5861ae4b21e9f76553e",
       "- **Orchestration:** T3 `delegate_task` only.\n"
     ],
     [
-      26,
+      36,
       2,
       1,
       2,
@@ -41,15 +49,15 @@
       "<!-- BEGIN quota-policy -->\n"
     ],
     [
-      30,
+      40,
       2,
       4,
       2,
-      "70e1de499f8566a8e2c1b25c9a90b22310c1b92d829694038e355f10eafc7b70",
-      "- Use one account per provider. Verify the routed model and effort against T3 capabilities before dispatch.\n- **Pools & caps:** Claude (`Opus` only), Codex (`Astra` only), Gemini (`Neon`, `Helium`, `Hydrogen`). `unknown` = max 1 premium child; `surplus` = up to 3 (reserves stay). Aggregate cap = 12 (halved on memory warning, 0 on critical).\n- **Approved automatic roster (always name effort explicitly):** Opus 5.6 `medium` as planner/orchestrator only, never a worker or reviewer (**never** Opus `high` or above); Astra 6.3 `low` (default Codex workhorse) & `medium` (explicit `--astra` / escalation only); Neon `low|medium`; Helium `low|medium`; Hydrogen `low|medium`; GLM 5.3, Mistral DeepSeek Flash, & `opencode/deepseek-v4.1-flash-free` (`variant=low|high`). Off automatic routing: Opus `high`+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon, higher efforts, `serviceTier=priority`, Antigravity Claude/GPT, Codex credits. `--escalate` (one step) is for reasoning failures only.\n- **Details:** See `~/.config/mstack/quota/README.md` for configuration and usage.\n"
+      "3f62f22b6e0b032af311dc841eda683b00b46aaab1d3106c91cb07304626ffd4",
+      "- Use one account per provider. Verify the routed model and effort against T3 capabilities before dispatch.\n- **Pools & caps:** Claude (`Opus` only), Codex (`Astra` only), Gemini (`Neon`, `Helium`, `Hydrogen`). `unknown` = max 1 premium child; `surplus` = up to 3 (reserves stay). Aggregate cap = 12 (halved on memory warning, 0 on critical). Run at most 2 Codex workers at once.\n- **Approved automatic roster (always name effort explicitly):** Opus 5.6 `medium` as planner/orchestrator only, never a worker or reviewer (**never** Opus `high` or above); Astra 6.3 `low` (default Codex workhorse) & `medium` (explicit `--astra` / escalation only); Neon `low|medium`; Helium `low|medium`; Hydrogen `low|medium`; GLM 5.3, Mistral DeepSeek Flash, & `opencode/deepseek-v4.1-flash-free` (`variant=low|high`). Off automatic routing: Opus `high`+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon, higher efforts, `serviceTier=priority`, Antigravity Claude/GPT, Codex credits. `--escalate` (one step) is for reasoning failures only.\n- **Details:** See `~/.config/mstack/quota/README.md` for configuration and usage.\n"
     ],
     [
-      36,
+      46,
       2,
       1,
       2,
@@ -57,12 +65,20 @@
       "<!-- BEGIN mistral-allowance -->\n"
     ],
     [
-      42,
+      52,
       2,
       1,
       2,
       "993c81faab0a3a54439c3f0dc1d865e560450a17e857f22e4b0fe0502ababf9a",
       "- **Budget & pacing:** Use your plan\u2019s reported monthly allowances; **PAYG stays off on both**. Before Mistral batches, run `python3 ~/.config/mstack/mistral-burn/mistral_pace.py --reserve <N>` (`--user-directed` for user asks; `--override` only with user approval) and `~/.local/share/uv/tools/mistral-vibe/bin/python -I ~/.config/mstack/mistral-burn/status.py`; obey `REDUCE`/`STOP` and `status.py --release <id>`.\n"
+    ],
+    [
+      62,
+      2,
+      4,
+      0,
+      "ef5c10b21bdc5806ba6432cd238ae2279c6210b326cd68fae44f751682655f7e",
+      ""
     ]
   ],
   "AGENTS.worker.md": [],

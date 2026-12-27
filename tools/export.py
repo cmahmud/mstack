@@ -86,10 +86,11 @@ def build(source, skills, private, roblox_root, only=None):
         text = normalize((source / name).read_text(), private)
         if name == "AGENTS.global.md":
             text = re.sub(r"<!-- BEGIN [^\n]+-->\n## Temporary:.*?<!-- END [^\n]+-->\n?", "", text, flags=re.S)
+            sonnet = "## Temporary: Sonnet 5.6 worker (2x Claude usage)"
+            text = re.sub(r"^## Temporary:.*?(?=^## |\Z)",
+                          lambda m: m[0] if m[0].partition("\n")[0] == sonnet else "",
+                          text, flags=re.M | re.S)
             text = text.rstrip() + "\n"
-        if name == "AGENTS.global.md" and "## Temporary:" in text.replace(
-                "## Temporary: Sonnet 5.6 worker (2x Claude usage)\n", "", 1):
-            raise ValueError("unrecognized temporary section in coordinator rules")
         try:
             files[name] = edit(name, text, changes)
         except ValueError as exc:

@@ -64,6 +64,26 @@ class ExportTests(unittest.TestCase):
         return ["--source", str(self.source), "--skills", str(self.skills),
                 "--roblox-root", str(self.roblox), "--out", str(out)]
 
+    def test_temporary_sections(self):
+        name = "AGENTS.global.md"
+        out = self.root / "out"
+        self.manifest[name] = []
+        sonnet = "## Temporary: Sonnet 5.6 worker (2x Claude usage)\nKeep this.\n"
+        self.write(self.source / name, "Start\n## Temporary: middle\n### Nested\nHide this.\n"
+                   "## Permanent\nKeep me.\n" + sonnet + "## Temporary: last\nHide to EOF.")
+        self.run_main(*self.common_args(out), "--only", name)
+        self.assertEqual((out / name).read_text(), "Start\n## Permanent\nKeep me.\n" + sonnet)
+
+    def test_stale_coordinator_anchor_preserves_output(self):
+        name = "AGENTS.global.md"
+        out = self.root / "out"
+        self.manifest[name] = [[23, 0, 1, 0, "0" * 64, ""]]
+        self.write(self.source / name, "Changed private rule\n")
+        self.write(out / name, "Published\n")
+        with self.assertRaisesRegex(ValueError, r"AGENTS.global.md near original line\(s\) 23: missing"):
+            self.run_main(*self.common_args(out), "--only", name)
+        self.assertEqual((out / name).read_text(), "Published\n")
+
     def test_references_exported(self):
         out = self.root / "out"
         self.run_main(*self.common_args(out))
