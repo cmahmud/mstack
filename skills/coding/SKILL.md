@@ -19,5 +19,7 @@ Ordinary coding needs none of these. When one fits, read only that one: `~/.agen
 | Threat model for our own repository | `security-threat-model` |
 | Who owns sensitive code, from git history | `security-ownership-map` |
 | Glossary, domain terms, ADRs | `domain-modeling` |
+| Audit and prune rules, memory, and skills (proposal-only) | `meditate` |
+| Mine past transcripts for repeated corrections (proposal-only) | `ruminate` |
 
 T3 browser and device rules still decide which browser or simulator tool to use.
