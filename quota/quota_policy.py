@@ -79,8 +79,8 @@ TELEMETRY = H / ".local/state/mstack/luna-telemetry.jsonl"
 # Estimated cost of one premium task in pp. codex/gpt-6.2-sol: ~1 pp of the 5 h window per benchmark run. Others are
 # conservative estimates until real readings calibrate them.
 COST = {
-	"claudeAgent/claude-opus-5-6": {"5h": 6.0, "7d": 1.0},
-	"claudeAgent/claude-opus-5-5": {"5h": 6.0, "7d": 1.0},  # alias: stale leases/state stay charged to the Claude pool; never routed
+	"claudeAgent/claude-opus-5-5": {"5h": 6.0, "7d": 1.0},
+	"claudeAgent/claude-opus-5-6": {"5h": 6.0, "7d": 1.0},  # bounded fresh-session specialist only
 	"claudeAgent/claude-sonnet-5-6": {"5h": 3.0, "7d": 0.5},
 	"claudeAgent/claude-sonnet-5-5": {"5h": 3.0, "7d": 0.5},
 	"claudeAgent/claude-haiku-5-5": {"5h": 1.0, "7d": 0.15},  # estimate (~1/3 Sonnet) until readings calibrate it
@@ -102,7 +102,8 @@ ASTRA_COST = {"low": {"5h": 3.0, "7d": 0.9}, "medium": {"5h": 4.0, "7d": 1.2}, "
 # automatic routing (plans, fallbacks, reviewer, shadow reviewer); legacy leases are still charged and reported.
 T = {
 	"sonnet": "claudeAgent/claude-sonnet-5-6 effort=medium",
-	"opus": "claudeAgent/claude-opus-5-6 effort=medium",
+	"opus": "claudeAgent/claude-opus-5-5 effort=medium",
+	"opus_56": "claudeAgent/claude-opus-5-6 effort=medium",
 	"astra_low": "codex/gpt-6.3-astra reasoningEffort=low serviceTier=default",
 	"astra_medium": "codex/gpt-6.3-astra reasoningEffort=medium serviceTier=default",
 	"neon_low": "antigravity/gemini-4-neon thought_level=low",
@@ -122,6 +123,7 @@ T = {
 	"oc_ds_high": "opencode/deepseek-v4.1-flash-free variant=high",
 }
 APPROVED = {  # model -> allowed efforts, ascending; --escalate moves one step up inside this roster
+	"claudeAgent/claude-opus-5-5": ("medium",),
 	"claudeAgent/claude-opus-5-6": ("medium",),
 	"claudeAgent/claude-sonnet-5-6": ("medium",),
 	"codex/gpt-6.3-astra": ("low", "medium"),
@@ -339,9 +341,10 @@ def _temporary_limits(now):
 			return default
 		if not isinstance(expires, str) or not expires.endswith("Z") or "T" not in expires or not 0 < _iso(expires) - now <= WINDOW_S["7d"]:
 			return default
-		slots, codex = cfg.get("gemini_slots"), cfg.get("codex_cap")
-		return (cap, slots if type(slots) is int and 1 <= slots <= 3 else 1, expires,
-			codex if type(codex) is int and CODEX_WORKER_CAP <= codex <= 8 else CODEX_WORKER_CAP)
+		slots = cfg.get("gemini_slots")
+		ccap = cfg.get("codex_cap")
+		ccap = ccap if type(ccap) is int and CODEX_WORKER_CAP <= ccap <= 4 else CODEX_WORKER_CAP
+		return (cap, slots if type(slots) is int and 1 <= slots <= 3 else 1, expires, ccap)
 	except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError):
 		return default
 
@@ -1058,7 +1061,11 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 			and not (astra or astra_low or escalate or luna_xhigh or dot_persistent or no_dot)):
 		target = T["sonnet"]
 		active = sum(model_of(l.get("target", "")) == model_of(target) for l in data["leases"])
-		count = min(units, max(0, 2 - active), st["claude"]["slots"], global_left, all_left)
+		codex_first = 0
+		if kind != "ui" and st["codex"]["state"] in ("ok", "surplus"):
+			cx_slots = data.get("_total_codex_slots", st["codex"]["slots"])
+			codex_first = min(units, cx_slots, codex_left, global_left, all_left)
+		count = min(max(0, units - codex_first), max(0, 2 - active), st["claude"]["slots"], max(0, global_left - codex_first), max(0, all_left - codex_first))
 		if count:
 			admitted, _ = admission_gate([(target, count)], kind, data, st)
 			sonnet = sum(n for t, n in admitted if t == target)
@@ -1223,7 +1230,15 @@ def route(kind, complexity, data, units=1, implementer="", mistral_free=6, astra
 			if default.startswith("acpRegistry") and not mistral_ok:
 				default = fallback()
 			left = units
-			if p:
+			if (kind == "critical" and complexity == "high" and not escalate
+					and st["claude"]["state"] == "surplus" and st["claude"]["slots"] > 0
+					and global_left > 0 and all_left > 0
+					and not any(model_of(l.get("target", "")) == model_of(T["opus_56"]) for l in data["leases"])):
+				admitted, _ = admission_gate([(T["opus_56"], 1)], kind, data, st)
+				if admitted:
+					plan.append((T["opus_56"], 1)); left -= 1
+					why.append("Claude surplus: 1 bounded Opus 5.6 medium specialist for critical high work (blind non-Claude review mandatory)")
+			if p and left:
 				take = min(left, n)
 				plan.append((p, take)); left -= take
 				why.append(f"{pool_of(p)} has surplus quota: proactive premium worker")

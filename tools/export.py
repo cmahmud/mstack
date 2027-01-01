@@ -12,7 +12,7 @@ import tempfile
 TOOLS = Path(__file__).resolve().parent
 HOME = Path.home()
 PRIVATE = HOME / ".config/mstack-export/private.json"
-SKILLS = ("people-research", "gamedev", "roblox-gamedev", "roblox-plugin-dev", "blender-3d", "design", "research", "coding", "marketing")
+SKILLS = ("meditate", "ruminate", "social-scraping", "people-research", "gamedev", "roblox-gamedev", "roblox-plugin-dev", "blender-3d", "design", "research", "coding", "marketing")
 TEMPLATES = {"quota/README.md": "quota.md", "mistral-burn/RULES.md": "mistral.md",
              "quota/labels.json.example": "labels.json.example"}
 # Generic patterns only. Personal literals (names, domains, usernames) live in the private substitutions file.
@@ -42,12 +42,36 @@ def edit(name, text, changes):
     if stale:
         rows = ", ".join(str(row) for row in stale)
         raise ValueError(f"{name} near original line(s) {rows}: missing or ambiguous export anchor")
-    for start, size, replacement in reversed(edits):
+    for start, size, replacement in sorted(edits, reverse=True):
         lines[start:start + size] = [replacement]
     return "".join(lines)
 
 
 ASSETS = (
+    "meditate/references/audit-checklist.md",
+    "gamedev/references/free-game-art.md",
+    "gamedev/references/map-builder.md",
+    "gamedev/references/polish-mode.md",
+    "gamedev/references/roblox-prompt-architect.md",
+    "roblox-gamedev/references/headless-studio.md",
+    "roblox-gamedev/references/motion-animator.md",
+    "roblox-gamedev/scripts/new-roblox-project.sh",
+    "roblox-gamedev/templates/rojo-project/.gitignore",
+    "roblox-gamedev/templates/rojo-project/.luaurc",
+    "roblox-gamedev/templates/rojo-project/AGENTS.md",
+    "roblox-gamedev/templates/rojo-project/CLAUDE.md",
+    "roblox-gamedev/templates/rojo-project/README.md",
+    "roblox-gamedev/templates/rojo-project/default.project.json",
+    "roblox-gamedev/templates/rojo-project/rokit.toml",
+    "roblox-gamedev/templates/rojo-project/scripts/check.sh",
+    "roblox-gamedev/templates/rojo-project/selene.toml",
+    "roblox-gamedev/templates/rojo-project/src/client/Main.client.luau",
+    "roblox-gamedev/templates/rojo-project/src/server/Main.server.luau",
+    "roblox-gamedev/templates/rojo-project/src/shared/Math.luau",
+    "roblox-gamedev/templates/rojo-project/stylua.toml",
+    "roblox-gamedev/templates/rojo-project/tests/control_fail.test.luau",
+    "roblox-gamedev/templates/rojo-project/tests/pass.test.luau",
+    "roblox-gamedev/templates/rojo-project/wally.toml",
     "roblox-plugin-dev/assets/SelectionReport.server.luau",
     "gamedev/references/roblox-visual-pass.md",
     "gamedev/references/first-10-minutes.md",
@@ -131,12 +155,14 @@ def write(root, files):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+        if path.suffix == ".sh":
+            path.chmod(0o755)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=HOME / ".config/t3-pstack")
-    parser.add_argument("--skills", type=Path, default=HOME / ".claude/skills")
+    parser.add_argument("--skills", type=Path, default=HOME / ".agents/skills")
     parser.add_argument("--roblox-root", type=Path, default=TOOLS.parent)
     parser.add_argument("--out", type=Path, default=TOOLS.parent)
     parser.add_argument("--only", action="append",

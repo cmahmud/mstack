@@ -1,0 +1,248 @@
+<!doctype html>
+<!--
+  Reusable inline choice page.
+  Edit only the JSON inside <script type="application/json" id="data">.
+  Fields: question (string), options (array of { id, title, summary?, points? }).
+  For local images, place <img data-for="A" src="/absolute/path.png" alt="...">
+  inside <div id="images" hidden>; the script moves each image into its card.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choice</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground); line-height: 1.45; }
+  .stack { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+  .question { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; width: 100%; }
+  .card {
+    display: flex; flex-direction: column; gap: 12px; padding: 16px;
+    background: var(--card); color: var(--card-foreground);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .card[data-state="keep"] { border: 2px solid var(--success); padding: 15px; }
+  .card[data-state="maybe"] { border: 2px solid var(--warning); padding: 15px; }
+  .card[data-state="reject"] { border: 2px solid var(--destructive); padding: 15px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 28px; padding: 0 8px;
+    font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8rem; font-weight: 600;
+    background: var(--muted); color: var(--foreground);
+    border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.75);
+  }
+  .status { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-foreground); }
+  .card[data-state="keep"] .status { color: var(--success); }
+  .card[data-state="maybe"] .status { color: var(--warning); }
+  .card[data-state="reject"] .status { color: var(--destructive); }
+  .card-title { margin: 0; font-size: 0.98rem; font-weight: 600; }
+  .card-img { display: block; width: 100%; height: auto; border-radius: calc(var(--radius) * 0.75); border: 1px solid var(--border); }
+  .summary { margin: 0; font-size: 0.9rem; color: var(--muted-foreground); }
+  .points { margin: 0; padding-left: 18px; font-size: 0.88rem; display: flex; flex-direction: column; gap: 4px; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; }
+  button {
+    font: inherit; font-size: 0.88rem; font-weight: 500; min-height: 40px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.75);
+    background: var(--background); color: var(--foreground); cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  button:hover:not(:disabled) { background: var(--muted); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button[data-choice="keep"][aria-pressed="true"] { background: var(--success); border-color: var(--success); color: var(--primary-foreground); }
+  button[data-choice="maybe"][aria-pressed="true"] { background: var(--warning); border-color: var(--warning); color: var(--primary-foreground); }
+  button[data-choice="reject"][aria-pressed="true"] { background: var(--destructive); border-color: var(--destructive); color: var(--primary-foreground); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  label { font-size: 0.82rem; font-weight: 500; color: var(--muted-foreground); }
+  input[type="text"], textarea {
+    font: inherit; font-size: 0.9rem; width: 100%; min-height: 40px; padding: 8px 10px;
+    color: var(--foreground); background: var(--background);
+    border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.75);
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  textarea[readonly] { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.84rem; background: var(--muted); min-height: 96px; }
+  .footer { display: flex; flex-direction: column; gap: 10px; }
+  .copy-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .copy-btn { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); padding: 0 16px; }
+  .copy-btn:hover:not(:disabled) { opacity: 0.92; background: var(--primary); }
+  .feedback { font-size: 0.85rem; color: var(--muted-foreground); min-height: 1.2em; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .card, button { transition: none; } }
+</style>
+</head>
+<body>
+<script type="application/json" id="data">
+{
+  "question": "Which option should we use?",
+  "options": [
+    { "id": "A", "title": "Option A", "summary": "Short neutral description of the first approach.", "points": ["First trade-off", "Second trade-off"] },
+    { "id": "B", "title": "Option B", "summary": "Short neutral description of the second approach.", "points": ["First trade-off", "Second trade-off"] },
+    { "id": "C", "title": "Option C", "summary": "Short neutral description of the third approach.", "points": ["First trade-off", "Second trade-off"] }
+  ]
+}
+</script>
+
+<div id="images" hidden>
+  <!-- Optional: <img data-for="A" src="/absolute/path.png" alt="Option A preview"> -->
+</div>
+
+<div class="stack" id="app">
+  <h2 class="question" id="question"></h2>
+  <div class="grid" id="grid"></div>
+  <div class="field">
+    <label for="overall">Overall note</label>
+    <textarea id="overall" placeholder="Any extra context or constraints"></textarea>
+  </div>
+  <div class="footer">
+    <div class="field">
+      <label for="result">Your choices</label>
+      <textarea id="result" readonly aria-live="off"></textarea>
+    </div>
+    <div class="copy-row">
+      <button type="button" class="copy-btn" id="copy-btn" disabled>Copy my choices</button>
+      <span class="feedback" id="feedback" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("data").textContent);
+  var options = Array.isArray(data.options) ? data.options : [];
+  var state = {};
+  var labels = { keep: "Keep", maybe: "Maybe", reject: "Reject" };
+
+  var questionEl = document.getElementById("question");
+  var gridEl = document.getElementById("grid");
+  var imagesEl = document.getElementById("images");
+  var overallEl = document.getElementById("overall");
+  var resultEl = document.getElementById("result");
+  var copyBtn = document.getElementById("copy-btn");
+  var feedbackEl = document.getElementById("feedback");
+
+  questionEl.textContent = data.question || "";
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function buildResult() {
+    var lines = ["Decision on: " + (data.question || "")];
+    var undecided = [];
+    var overall = overallEl.value.trim();
+    var hasAny = overall.length > 0;
+
+    options.forEach(function (opt) {
+      var s = state[opt.id];
+      var note = s.note.trim();
+      if (note) hasAny = true;
+      if (s.decision) {
+        hasAny = true;
+        var line = "- " + s.decision.toUpperCase() + " " + opt.id + ", " + opt.title;
+        if (note) line += ". Note: " + note;
+        lines.push(line);
+      } else {
+        undecided.push(opt.id);
+      }
+    });
+
+    if (undecided.length) lines.push("Undecided: " + undecided.join(", "));
+    if (overall) lines.push("Overall: " + overall);
+
+    resultEl.value = lines.join("\n");
+    copyBtn.disabled = !hasAny;
+  }
+
+  options.forEach(function (opt) {
+    state[opt.id] = { decision: "", note: "" };
+
+    var card = el("section", "card");
+    card.dataset.state = "";
+
+    var head = el("div", "card-head");
+    head.appendChild(el("span", "badge", opt.id));
+    var statusEl = el("span", "status", "Unset");
+    head.appendChild(statusEl);
+    card.appendChild(head);
+
+    card.appendChild(el("h3", "card-title", opt.title));
+
+    var img = imagesEl ? imagesEl.querySelector('img[data-for="' + String(opt.id).replace(/"/g, '\\"') + '"]') : null;
+    if (img) { img.className = "card-img"; card.appendChild(img); }
+    if (opt.summary) card.appendChild(el("p", "summary", opt.summary));
+    if (Array.isArray(opt.points) && opt.points.length) {
+      var ul = el("ul", "points");
+      opt.points.forEach(function (pt) { ul.appendChild(el("li", "", pt)); });
+      card.appendChild(ul);
+    }
+
+    var actions = el("div", "actions");
+    var buttons = {};
+    ["keep", "maybe", "reject"].forEach(function (choice) {
+      var btn = el("button", "", labels[choice]);
+      btn.type = "button";
+      btn.dataset.choice = choice;
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", function () {
+        var next = state[opt.id].decision === choice ? "" : choice;
+        state[opt.id].decision = next;
+        card.dataset.state = next;
+        statusEl.textContent = next ? labels[next] : "Unset";
+        Object.entries(buttons).forEach(function ([k, button]) { button.setAttribute("aria-pressed", String(k === next)); });
+        feedbackEl.textContent = "";
+        buildResult();
+      });
+      buttons[choice] = btn;
+      actions.appendChild(btn);
+    });
+    card.appendChild(actions);
+
+    var noteWrap = el("div", "field");
+    var noteId = "note-" + String(opt.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+    var noteLabel = el("label", "", "Note for " + opt.id);
+    noteLabel.setAttribute("for", noteId);
+    var noteInput = el("input");
+    noteInput.type = "text";
+    noteInput.id = noteId;
+    noteInput.placeholder = "Optional note";
+    noteInput.addEventListener("input", function () {
+      state[opt.id].note = noteInput.value;
+      feedbackEl.textContent = "";
+      buildResult();
+    });
+    noteWrap.appendChild(noteLabel);
+    noteWrap.appendChild(noteInput);
+    card.appendChild(noteWrap);
+
+    gridEl.appendChild(card);
+  });
+
+  overallEl.addEventListener("input", function () { feedbackEl.textContent = ""; buildResult(); });
+
+  copyBtn.addEventListener("click", function () {
+    var text = resultEl.value;
+    var fallback = function () {
+      resultEl.focus();
+      resultEl.select();
+      resultEl.setSelectionRange(0, resultEl.value.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      feedbackEl.textContent = ok ? "Copied." : "Press Cmd+C to copy";
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { feedbackEl.textContent = "Copied."; }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  buildResult();
+})();
+</script>
+</body>
+</html>

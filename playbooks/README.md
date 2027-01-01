@@ -14,4 +14,5 @@ tests are the contract, evidence block) is the part that holds.
 | Mobile device installation and testing | OUTCOME_WORKFLOWS.md | 7 |
 | Checkout and interaction friction | OUTCOME_WORKFLOWS.md | 8 |
 | Frontend design work (skills, MCP choices, review) | FRONTEND_PROFILE.md | all |
+| Letting the user pick between options in T3 Code | choice-page.html | copy, edit the data block, render |
 | Adversarial review lenses, state-first debugging, verification harnesses, TS/JS anti-slop lint | REVIEW_AND_DEBUG.md | all |

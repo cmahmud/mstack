@@ -1,6 +1,6 @@
 # mstack model configuration for T3. One line per role.
 # Coarse-boundary frontier stack + DeepSeek bulk-first overflow:
-#   Plan / architecture:          Claude Opus 5.6 (medium ONLY — planner/orchestrator only, never high+)
+#   Plan / architecture:          Claude Opus 5.5 (medium ONLY — default planner/orchestrator; Opus 5.6 medium only as bounded specialist subagent, never high+)
 #   Primary eng / debug / review: GPT-6.3 Astra (low DEFAULT; medium via --astra / escalation only)
 #   Primary Gemini coder / UI:    Gemini Helium (low/medium — capped at medium; default for regular subagents & swarm)
 #   Gemini research / workers:    Gemini 4 Hydrogen (low/medium — research, docs, tests, bounded parallel workers)
@@ -14,7 +14,7 @@ feature, refactoring: antigravity/gemini-helium thought_level=medium
 bug-fix: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default
 perf-issue: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default
 hillclimb: antigravity/gemini-helium thought_level=medium
-planning and architecture: claudeAgent/claude-opus-5-6 effort=medium
+planning and architecture: claudeAgent/claude-opus-5-5 effort=medium
 arena runners: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default, antigravity/gemini-helium thought_level=medium
 arena cross-judge pool: codex/gpt-6.3-astra reasoningEffort=low serviceTier=default, antigravity/gemini-4-neon thought_level=medium
 swarm workers: antigravity/gemini-helium thought_level=low

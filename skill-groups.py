@@ -7,8 +7,8 @@ import sys
 import tempfile
 
 GROUPS = {
-    "gamedev": ["roblox-dev-skill", "roblox-gamedev", "roblox-gameplay", "roblox-plugin-dev", "roblox-thumbnails", "roblox-ui-packs", "intelfy-vfx", "blender-3d", "game-studio"],
-    "design": ["apple-design", "emil-design-eng", "gemini-frontend-design", "impeccable", "ui-research"],
+    "gamedev": ["roblox-dev-skill", "roblox-gamedev", "roblox-gameplay", "roblox-plugin-dev", "roblox-thumbnails", "intelfy-vfx", "roblox-animations", "blender-3d", "game-studio"],
+    "design": ["apple-design", "better-microcopy", "emil-design-eng", "gemini-frontend-design", "impeccable", "ui-research"],
     "research": ["social-scraping", "last30days", "rustscrapling", "people-research", "obsidian-vault"],
     "coding": ["cli-creator", "domain-modeling", "jupyter-notebook", "meditate", "playwright", "playwright-interactive", "ruminate", "security-best-practices", "security-ownership-map", "security-threat-model", "swiftui-pro", "swift-testing-pro"],
     "marketing": [],

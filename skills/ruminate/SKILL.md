@@ -1,6 +1,7 @@
 ---
 name: ruminate
 description: Mine past Claude Code conversation transcripts for repeated user corrections, recurring preferences, and uncaptured gotchas. Proposal-only; routes workers via quota_policy.py. Triggers: "ruminate", "mine my history", "find repeated corrections".
+disable-model-invocation: true
 ---
 
 # Ruminate (Proposal-Only)

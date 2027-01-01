@@ -19,10 +19,16 @@ HELP = (
 )
 
 
+def _multi_output(val):
+    if isinstance(val, (list, tuple)):
+        return len(val) > 1 or any(isinstance(x, str) and any(ch in x for ch in "*?[") for x in val)
+    return isinstance(val, str) and any(ch in val for ch in "*?[")
+
+
 def long_render(args):
     if args.get("action") not in (None, "render", "run"):
         return None
-    if any(args.get(key) for key in ("cameras", "frames", "viewpoints")):
+    if any(_multi_output(args.get(k)) for k in ("cameras", "frames", "viewpoints")):
         return "a render of several images"
     samples = args.get("samples")
     return "a high-sample render" if isinstance(samples, (int, float)) and samples >= 48 else None

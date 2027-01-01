@@ -106,7 +106,7 @@ These are separate downloads.
 - Emil Kowalski's [design engineering](https://aiforui.dev/skills/emil-design-eng) and AI for UI's [Apple design](https://aiforui.dev/skills/apple-design)
 - [Matt Pocock's skills](https://github.com/mattpocock/skills) for grilling, docs, setup, handoff and domain modeling
 - Paul Bakaus's [Impeccable](https://github.com/pbakaus/impeccable) and Google's Gemini frontend design
-- [Intelfy's Roblox packs](https://github.com/Intelfy-Co/virality-skills) for gameplay, thumbnails and UI, plus Roblox gamedev
+- [Intelfy's Roblox packs](https://github.com/Intelfy-Co/virality-skills) for gameplay, thumbnails and UI, plus separate downloads for `roblox-animations` (NAAG Studio) and `roblox-dev-skill` (Studio MCP and Luau reference)
 - [Bob](https://github.com/Bndrwe/bob) (tested at v1.3) and [Sculta](https://github.com/wrong-nebula/sculta) (0.5.0, formerly forma-3d) for quick 3D props from code
 - [Firecrawl](https://www.firecrawl.dev) for the `social-scraping` skill, which collects public posts from Instagram, TikTok, Reddit and X; needs your own account and its MCP server, and lookups use credits
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) and `ffmpeg` (`brew install yt-dlp ffmpeg jq`) so agents can read captions and see frames from YouTube videos

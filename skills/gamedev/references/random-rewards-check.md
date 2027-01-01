@@ -6,7 +6,7 @@ Use for anything rolled: cases, crates, eggs, drops, upgrade chances, trade-ups.
 1. **Roll with the game's own code.** Run the real roll and reward modules in `rbx-headless` with a fixed seed. If you must copy the odds into a script, say so and check them against the live config first.
 2. **Control.** Confirm the simulated odds match the configured odds, then run once with one odd deliberately wrong. The check must catch it.
 3. **Three players:** careful (best value choices), average, and wasteful (opens the flashiest thing at once). Same starting save and same time budget.
-4. **Runs:** 10,000 per player type. For any reward under 1%, 100,000 or more, and enough that at least 100 of that reward drop. Split big runs into parallel seeds.
+4. **Runs:** Size trial count to the question and budget (e.g., 1,000–10,000 for quick checks; higher or seeded parallel runs only when testing sub-1% drops). Keep the wrong-odds control and unlucky-player checks.
 5. **Report spread, not just the average:** median, unluckiest 5% and 1%, luckiest 5%, for:
    - opens and minutes until the first good reward
    - longest losing streak

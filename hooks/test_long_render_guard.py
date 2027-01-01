@@ -25,7 +25,7 @@ class LongRenderTests(unittest.TestCase):
                 self.assertIn(word, result.stderr)
 
     def test_allows_short_and_background(self):
-        for args in ({"output": "x.png"}, {"samples": 24}, {"cameras": []},
+        for args in ({"output": "x.png"}, {"samples": 24}, {"cameras": []}, {"cameras": ["Cam_1"]}, {"frames": [1]},
                      {"action": "start", "cameras": ["*"], "samples": 128},
                      {"action": "status", "job_id": "j"}, {"action": "configure", "samples": 128}):
             self.assertEqual(run(args).returncode, 0, args)

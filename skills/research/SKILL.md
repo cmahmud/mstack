@@ -18,7 +18,7 @@ Read only the one that matches: `~/.agents/skills/<name>/SKILL.md`.
 
 ## Rules for `last30days`
 - Use it only when recent public opinion is the question. It costs far more tokens than a normal search.
-- Pinned at v5.1.2. Start every engine command with `LAST30DAYS_ENGINE=python LAST30DAYS_NO_STAR_PROMPT=1` (stops a binary download and the star prompt) and pass `--no-browser-cookies`. Never turn on browser cookies, a Reddit session, or paid keys; the answer to those setup offers is already no.
+- Pinned at v5.1.2. Start every engine command with `LAST30DAYS_ENGINE=python LAST30DAYS_NO_STAR_PROMPT=1` (stops a binary download and the star prompt) and pass `--no-browser-cookies`. Keep browser cookies, Reddit logins, and paid keys off by default unless the user explicitly asks to enable them.
 - Skip its setup wizard, tool installs, updates, star offer and any `--publish` option.
 - Never put private project details, names or emails in the topic.
 - Say which sources returned nothing. Treat posts as opinions, not facts.

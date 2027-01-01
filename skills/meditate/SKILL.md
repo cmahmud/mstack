@@ -1,6 +1,7 @@
 ---
 name: meditate
 description: Audit and prune rules, memory files, skills, and project notes for bloat, contradictions, and stale entries. Outputs a numbered proposal list for user approval (proposal-only). Triggers: "meditate", "audit rules", "prune memory", "prune skills", "clean up rules".
+disable-model-invocation: true
 ---
 
 # Meditate (Proposal-Only)

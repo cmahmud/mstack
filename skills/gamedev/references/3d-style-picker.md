@@ -1,6 +1,6 @@
 # 3D style picker
 
-Use when a game, prop set or trailer has no agreed art style. Pick 2 or 3 that fit, show the same object in each on a clickable choice page, let the user choose, then write the choice into the game brief. Never mix styles in one game by accident.
+Use when an expensive game, hero prop set, or trailer has no agreed art style and the user wants to pick. Skip for quick prototypes or when creative judgment was delegated. Pick 2 or 3 that fit, show the same object in each on a clickable choice page, let the user choose, then write the choice into the game brief. Never mix styles in one game by accident.
 
 | Style | What makes it read | Starting palette | Works in Roblox? |
 |---|---|---|---|

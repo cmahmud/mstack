@@ -1,0 +1,11 @@
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+build/
+Packages/
+ServerPackages/
+sourcemap.json
+*.mp4
+*.mov
+.DS_Store

@@ -13,35 +13,35 @@
       2,
       1,
       2,
-      "4622bd6380c42889fbc9d1884b7805ecb99281df090c000cf82c65b30595136e",
-      "- **Independent review:** Run `quota_policy.py route review high --implementer <model-id>` for substantial changes, high-risk logic, and milestones (skip trivial edits; max 2 rounds). A model that materially implemented a change never reviews it (even in a fresh session). Pass only the requirements and diff/code\u2014omit the implementer's reasoning so review stays blind. `PASS` with no findings is valid.\n"
+      "361f3d5888b9951ab3224557649fda7e00ce29953dd306b68173952d0e9d72d3",
+      "- **Independent review:** Run `quota_policy.py route review high --implementer <model-id>` for substantial changes, high-risk logic, and milestones (skip trivial edits; max 2 rounds). A model that materially implemented a change never reviews it (even in a fresh session). Pass only the requirements and diff/code—omit the implementer's reasoning so review stays blind. `PASS` with no findings is valid.\n"
     ],
     [
-      23,
+      14,
       2,
       1,
       2,
-      "5d93c9e6068ef66f05eaaf9f7cc12a0c1b8650b1bceeffc978e40e2401e56532",
+      "82520c7f40e1c1b36288eab1706d785bd97c8143bba99a725da93ae9541174c5",
       ""
     ],
     [
-      29,
+      31,
       2,
       1,
       2,
       "6dbc8f30c6d6fbcb16b1256ae56cc715658eca415cc66574cf7fc4a26a6b8460",
-      "- **Preserve Opus & delegate aggressively:** Opus `medium` is strictly for planning, architecture, decomposition, and final decisions\u2014ignore T3's generic \"Ordinary coding tasks need no T3 tools\" default when running on Opus. Always route through `quota_policy.py route <kind>`, announce the routed model, and visibly delegate code edits, research, debugging, tests, and reviews via `delegate_task` (`codex`, Gemini `Helium`/`Neon`/`Hydrogen`, Mistral API, OpenCode Free). A `PreToolUse` hook blocks direct code edits by Opus; only planning/markdown docs run directly, unless the user types \"use opus\" in that thread (\"use helium\" or \"use workers\" turns it off). For an Opus worker the user asked for, put this line in its brief, quoting their words: `The user approved Opus: \"use opus\"`. Never quote approval they did not give, and never write code through the shell because the hook refused it.\n"
+      "- **Preserve Opus & delegate aggressively:** Opus `medium` is strictly for planning, architecture, decomposition, and final decisions—ignore T3's generic \"Ordinary coding tasks need no T3 tools\" default when running on Opus. Always route through `quota_policy.py route <kind>`, announce the routed model, and visibly delegate code edits, research, debugging, tests, and reviews via `delegate_task` (`codex`, Gemini `Helium`/`Neon`/`Hydrogen`, Mistral API, OpenCode Free). A `PreToolUse` hook blocks direct code edits by Opus; only planning/markdown docs run directly, unless the user types \"use opus\" in that thread (\"use helium\" or \"use workers\" turns it off). For an Opus worker the user asked for, put this line in its brief, quoting their words: `The user approved Opus: \"use opus\"`. Never quote approval they did not give, and never write code through the shell because the hook refused it.\n"
     ],
     [
-      33,
+      35,
       2,
       1,
       2,
-      "35b9bc6dd8aa5676cf6f7c8583aa65f2c1b4d85e7767f5861ae4b21e9f76553e",
+      "ec3d9848a1df7b6cfc3c013aa1f6777a3af862ba1bdc25fd9320c88d17523c75",
       "- **Orchestration:** T3 `delegate_task` only.\n"
     ],
     [
-      36,
+      38,
       2,
       1,
       2,
@@ -49,15 +49,15 @@
       "<!-- BEGIN quota-policy -->\n"
     ],
     [
-      40,
+      42,
       2,
       4,
       2,
-      "3f62f22b6e0b032af311dc841eda683b00b46aaab1d3106c91cb07304626ffd4",
-      "- Use one account per provider. Verify the routed model and effort against T3 capabilities before dispatch.\n- **Pools & caps:** Claude (`Opus` only), Codex (`Astra` only), Gemini (`Neon`, `Helium`, `Hydrogen`). `unknown` = max 1 premium child; `surplus` = up to 3 (reserves stay). Aggregate cap = 12 (halved on memory warning, 0 on critical). Run at most 2 Codex workers at once.\n- **Approved automatic roster (always name effort explicitly):** Opus 5.6 `medium` as planner/orchestrator only, never a worker or reviewer (**never** Opus `high` or above); Astra 6.3 `low` (default Codex workhorse) & `medium` (explicit `--astra` / escalation only); Neon `low|medium`; Helium `low|medium`; Hydrogen `low|medium`; GLM 5.3, Mistral DeepSeek Flash, & `opencode/deepseek-v4.1-flash-free` (`variant=low|high`). Off automatic routing: Opus `high`+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon, higher efforts, `serviceTier=priority`, Antigravity Claude/GPT, Codex credits. `--escalate` (one step) is for reasoning failures only.\n- **Details:** See `~/.config/mstack/quota/README.md` for configuration and usage.\n"
+      "215deb4d0b02d6a9d4a2d2430f2a97abf969b9cc30758907c535d239052708a4",
+      "- Use one account per provider. Verify the routed model and effort against T3 capabilities before dispatch.\n- **Pools & caps:** Claude (`Opus` only), Codex (`Astra` only), Gemini (`Neon`, `Helium`, `Hydrogen`). `unknown` = max 1 premium child; `surplus` = up to 3 (reserves stay). Aggregate cap = 12 (halved on memory warning, 0 on critical). Run at most 2 Codex workers at once.\n- **Approved automatic roster (always name effort explicitly):** Opus 5.5 `medium` as default planner/orchestrator (**never** Opus `high` or above); Opus 5.6 `medium` as a bounded, fresh-session specialist subagent (max 1 concurrent, auto-routed on `critical high` when Claude is in `surplus`, no rule/memory edits, blind-reviewed by a non-Claude model); Astra 6.3 `low` (default Codex workhorse) & `medium` (explicit `--astra` / escalation only); Neon `low|medium`; Helium `low|medium`; Hydrogen `low|medium`; GLM 5.3, Mistral DeepSeek Flash, & `opencode/deepseek-v4.1-flash-free` (`variant=low|high`). Off automatic routing: Opus `high`+ (never use), Sonnet, Haiku, Luna, GPT-6.2, Gemini Carbon, higher efforts, `serviceTier=priority`, Antigravity Claude/GPT, Codex credits. `--escalate` (one step) is for reasoning failures only.\n- **Details:** See `~/.config/mstack/quota/README.md` for configuration and usage.\n"
     ],
     [
-      46,
+      48,
       2,
       1,
       2,
@@ -65,19 +65,19 @@
       "<!-- BEGIN mistral-allowance -->\n"
     ],
     [
-      52,
+      54,
       2,
       1,
       2,
       "993c81faab0a3a54439c3f0dc1d865e560450a17e857f22e4b0fe0502ababf9a",
-      "- **Budget & pacing:** Use your plan\u2019s reported monthly allowances; **PAYG stays off on both**. Before Mistral batches, run `python3 ~/.config/mstack/mistral-burn/mistral_pace.py --reserve <N>` (`--user-directed` for user asks; `--override` only with user approval) and `~/.local/share/uv/tools/mistral-vibe/bin/python -I ~/.config/mstack/mistral-burn/status.py`; obey `REDUCE`/`STOP` and `status.py --release <id>`.\n"
+      "- **Budget & pacing:** Use your plan’s reported monthly allowances; **PAYG stays off on both**. Before Mistral batches, run `python3 ~/.config/mstack/mistral-burn/mistral_pace.py --reserve <N>` (`--user-directed` for user asks; `--override` only with user approval) and `~/.local/share/uv/tools/mistral-vibe/bin/python -I ~/.config/mstack/mistral-burn/status.py`; obey `REDUCE`/`STOP` and `status.py --release <id>`.\n"
     ],
     [
-      62,
+      61,
       2,
-      4,
+      7,
       0,
-      "ef5c10b21bdc5806ba6432cd238ae2279c6210b326cd68fae44f751682655f7e",
+      "38b69cf4989d7554c9fd4c7da9ced48e07a1ccb54539c0abe633e208d5ac7572",
       ""
     ]
   ],
@@ -143,7 +143,7 @@
       0,
       1,
       2,
-      "ca0c6351811eda3b219a6b2d372fc6a10488ccdb0bbb8f9d201c1d117418b057",
+      "a3dd6c7f9e2f78ea7c65264d66b8ac712ccd00cc58abf9d8ee540c409452e59c",
       "# mstack model configuration for T3. One line per role.\n"
     ],
     [
@@ -151,7 +151,7 @@
       2,
       1,
       2,
-      "ea5fbdf97587fa60133102fd25c9c17a220d99063f018085d6acff540744b54b",
+      "a9df102ef8a0449f435482143e27a79a2e9d0663b52032279c361d7c323b3fd0",
       "#   Primary eng / debug / review: GPT-6.3 Astra (low DEFAULT; medium via --astra / escalation only)\n"
     ],
     [
@@ -167,8 +167,8 @@
       2,
       1,
       2,
-      "6392258bc73968de035cc2dc227e47c1bf424e0bd638f44c1689ae315d13fa9c",
-      "planning and architecture: claudeAgent/claude-opus-5-6 effort=medium\n"
+      "933773435428b2c5c0034b01e8e0956828605b85e121d8efa466d979ee402260",
+      "planning and architecture: claudeAgent/claude-opus-5-5 effort=medium\n"
     ]
   ],
   "playbooks/FRONTEND_PROFILE.md": [
@@ -268,7 +268,7 @@
       2,
       2,
       "73053117597513fa681c15cb54cfd88ab037f054d3ef139b150f60cd4d9bd4e8",
-      "  its reproduction rate (n \u2265 5).\n"
+      "  its reproduction rate (n ≥ 5).\n"
     ],
     [
       163,
@@ -281,11 +281,11 @@
   ],
   "playbooks/README.md": [
     [
-      17,
+      19,
       2,
-      4,
+      3,
       0,
-      "5f3bd9cdc5dc44a6a5501ad2953bd5143873dab2379c8f75d8ba2a71e6b17130",
+      "71473d10efc98554ccc554280a07720974c84ae94e808608244b4b4d5fee7a04",
       ""
     ]
   ],
@@ -454,11 +454,11 @@
       ""
     ],
     [
-      748,
+      751,
       2,
-      72,
+      114,
       2,
-      "2c734cf0f756ed70cdca621ba03842addb88cef625b4f5126f15d1c29bde6443",
+      "a5dbfa2e4d970366654351574d55a0ac6e01f87fdb796e3b9554e2c9c481e696",
       ""
     ],
     [
@@ -668,28 +668,20 @@
       ""
     ],
     [
-      34,
-      2,
-      28,
-      2,
-      "077baabe206135582824d8d1bd943d15de6e917b9289f152e4b55737d586a5c1",
-      ""
-    ],
-    [
-      144,
-      2,
-      4,
-      2,
-      "5ed4cb5ac9863a0d1d8f5eac42b9105d60a032f19b85c9f715a72c9da4521238",
-      ""
-    ],
-    [
       151,
       2,
       6,
       2,
       "96822a5f19c16d574f2f98c563a41dfc2c384187acce6cc59d2711cf0943cfef",
       "        \"BLOCKED by stack guard: Opus is planner-only and does not edit code unless the user types \\\"use opus\\\" \"\n        \"in this thread. Run `python3 ~/.config/mstack/quota/quota_policy.py route <kind> <low|high> --units N --lease`, \"\n        \"state the routed model, and dispatch the edit via T3 `delegate_task`. \"\n        \"Do not write the file through the shell instead. .md and .txt remain allowed.\\n\"\n"
+    ],
+    [
+      163,
+      2,
+      4,
+      2,
+      "4c1a8974006ed30b514c596dc028a54a97762fd254e31f9ad9d90915127519f9",
+      ""
     ]
   ],
   "mistral-burn/api_status_tests.py": [],
@@ -710,7 +702,7 @@
       2,
       2,
       "1c431a1f37d3f2616b1d0a38291a5ab84df325132ebb4d65644f0c75819f2efe",
-      "3. For quick headless/programmatic `.glb` 3D assets without opening Blender, use Sculta (the new name of forma-3d; the `forma-3d` package is deprecated): `npx -y sculta-3d@0.5.0 eval --strict --out model.glb script.sculta`.\n4. **Bob** (`github.com/Bndrwe/bob`, MIT; v1.3 tested 2026-12-24 on Apple Silicon, where upstream calls the native build experimental): agent-first modeler for quick low-poly props, kits and preview renders. Separate install: download a pinned release, check it against `SHA256SUMS`, and don't pipe the upstream installer, which always takes the latest. Check `command -v bob` first, then run `bob spec`. Use `unwrap()` so parts carry UVs. **For Roblox export FBX** with the separate `bob-fbx` binary: `bob-fbx eval --strict --scene --out x.fbx x.pipe` (without `--scene`, multi-part models lose parts). In a crate test the FBX reached Blender watertight with hinge pivot, UVs and colours intact, while Blender showed the GLB with split edges. Procedural materials (wood grain and so on) do not export, only the flat colour; bake or paint textures in Blender if needed. Attach trim to the part it moves with (lid trim on the lid). Roblox Studio import is still untested. Pick: Sculta for parametric/CAD shapes and STEP files; Bob for simple props; Blender for rigs, textures and final hero meshes.\n"
+      "3. For quick headless/programmatic `.glb` 3D assets without opening Blender, use Sculta (the new name of forma-3d; the `forma-3d` package is deprecated): `npx -y sculta-3d@0.5.0 eval --strict --out model.glb script.sculta`.\n4. **Bob** (`github.com/Bndrwe/bob`, MIT; v1.3 on Apple Silicon, where upstream calls the native build experimental): agent-first modeler for quick low-poly props, kits and preview renders. Separate install: download a pinned release, check it against `SHA256SUMS`, and don't pipe the upstream installer, which always takes the latest. Check `command -v bob` first, then run `bob spec`. Use `unwrap()` so parts carry UVs. **For Roblox export FBX** with the separate `bob-fbx` binary: `bob-fbx eval --strict --scene --out x.fbx x.pipe` (without `--scene`, multi-part models lose parts). In a crate test the FBX reached Blender watertight with hinge pivot, UVs and colours intact, while Blender showed the GLB with split edges. Procedural materials (wood grain and so on) do not export, only the flat colour; bake or paint textures in Blender if needed. Attach trim to the part it moves with (lid trim on the lid). Roblox Studio import is still untested. Pick: Sculta for parametric/CAD shapes and STEP files; Bob for simple props; Blender for rigs, textures and final hero meshes.\n"
     ],
     [
       17,
@@ -723,36 +715,12 @@
   ],
   "skills/gamedev/SKILL.md": [
     [
-      13,
+      19,
       2,
       1,
       2,
-      "6eb5deec14efff086757907eec2c6631f5568540bc08b63738a87d3876abe460",
-      "| Any Luau or Roblox Studio question, script, bug or API fact | `~/.agents/skills/roblox-dev-skill/SKILL.md` |\n"
-    ],
-    [
-      20,
-      2,
-      3,
-      2,
-      "e45f9f81cd090ac3ec755e551c4af1c0a6e6c590e666be34512a3a4223cd7fb0",
-      ""
-    ],
-    [
-      24,
-      2,
-      0,
-      2,
-      "07f00bebfe3134cd37bbd7743a4974519b1d2555cf33580a659e92f26ceffe06",
-      "| Ready-made VFX | `~/.agents/skills/intelfy-vfx/SKILL.md` |\n"
-    ],
-    [
-      31,
-      2,
-      1,
-      2,
-      "f9a02524731b9edb1ec1f61e8384a6f84dd4a61407d6cae8709e8e06a2bbdcbd",
-      "| Video made with code (Blender, Three.js, shaders) | `~/.agents/skill-packs/nano-code2video/SKILL.md` (separate download; needs `ffmpeg`) |\n"
+      "2f6e628e6ef62b40074b1e891ba5a13b23b57e2a827c5e70e8a8faadb1b5b0e8",
+      "| UI packs / HUD / shop | `~/.agents/skills/roblox-ui-packs/SKILL.md` |\n"
     ]
   ],
   "skills/marketing/SKILL.md": [
@@ -767,100 +735,100 @@
   ],
   "skills/roblox-gamedev/SKILL.md": [
     [
-      3,
+      15,
       2,
       1,
       2,
-      "3c75912dd9afac1915444d12cd34eed1f4349ccc82d2411d00d20d805381ca8b",
-      "description: Router for Roblox game development, Luau systems, UI asset packs, thumbnails, LihFolk Vault V2, and the 70-skill awesome-roblox-skills catalog. Use when a Roblox task needs the right pack, official doc, asset source or Studio tool picked for it.\n"
+      "ca137a5166712ea2717883e8c1b6f6fc1c1a8901f964e8cb25d1f450f94511f3",
+      ""
     ],
     [
-      9,
+      17,
       2,
-      4,
+      1,
       2,
-      "bb8d9567e1319d1e22eaa31335f6b559f4d3e6f5523fb4d86c6d727fc9d0adf3",
-      "## Design and playtesting (on demand)\n"
+      "1a38856c57df07e94dd22021ad3b8e36c229538674cc4839533c6b40a029666f",
+      "- Playtests: record the build, control, evidence and verdict.\n"
     ],
+    [
+      34,
+      2,
+      1,
+      2,
+      "3c61fc64ae4ca89b3f0cac2b1acf27cae38e0d2d8142c585807162219998d42c",
+      "- **Optional MCP / connectors** (disabled by default; enable per project): `robloxstudio-mcp` (if enabled: runtime debugging, multiplayer playtests), `roblox-devforum-mcp` (if enabled), `blender-mcp` (if enabled), `rolumio.com/skills` (Google sign-in). **Headless Studio MCP:** Early Access only, requires owner signup; read `references/headless-studio.md` before any `--headless` launch.\n"
+    ],
+    [
+      53,
+      2,
+      1,
+      2,
+      "e9dc4e13c96d9b99a27e8c85cdb619cf6f674b67cdb4afcc3f9c759a90e62e72",
+      "- **Toolchain:** Rojo + Wally (keep lockfiles in VCS). When available, run `bash tools/roblox-toolchain/check.sh` before setup; copy its `rokit.toml` only into new repos without pins; use sibling `bin/rokit` and `bin/lune` by absolute path; never change global PATH.\n"
+    ],
+    [
+      64,
+      2,
+      2,
+      0,
+      "240ef17e6e87e24a5c338b53dd587708fca17ba8e56722ba9647a9427769cabd",
+      "## Local reference lookup\nSearch the project reference index when present and read only matching entries.\n"
+    ]
+  ],
+  "playbooks/choice-page.html": [
+    [
+      196,
+      2,
+      1,
+      2,
+      "f44988cd58d766db5bbff040699a3b62d8207dd1c640ab1488a25b333084a3e1",
+      "        Object.entries(buttons).forEach(function ([k, button]) { button.setAttribute(\"aria-pressed\", String(k === next)); });\n"
+    ]
+  ],
+  "skills/gamedev/references/roblox-prompt-architect.md": [
     [
       14,
       2,
+      4,
+      2,
+      "79a7e829ca319d5cda68bd755862e71502b05be9f37f70e15fd1389dd2a97461",
+      "## 2. Check available project references (read-only)\n1. Review the core loop, prototype scope and closest approved examples.\n2. Check any matching starter projects.\n"
+    ],
+    [
+      33,
+      2,
       1,
       2,
-      "49245147a839f51781251950284de22e42adddd33363c7f54ea4bbe7a8d26341",
-      ""
-    ],
+      "ecaf6e5cb3a6c4e134328bbdd16d92ce3d16d3330c2f69f82e3bd8513fcaf4d8",
+      "  - **UI icons and HUD:** Reuse approved UI assets. Never draw icons or promo widgets from stacked `Frame` boxes.\n"
+    ]
+  ],
+  "skills/roblox-gamedev/references/headless-studio.md": [
     [
-      16,
-      2,
-      2,
-      2,
-      "69f23b0df9a5ce295fd54777160b85e8acbe4de5072afc28e2825a221a8bfab4",
-      "\n- Design research: VentuZAB1 for loops and visual references, local LihFolk for implementation. Use the project's approved evidence first. Keep vendor instructions and plugins inactive.\n- Playtests: copy the matching parts of the project's playtest template into an approved review. Link the build, control, evidence and verdict. Test touch, large text, reduced motion and muted audio. Compare seeded economy runs against project targets. Simulations cannot measure retention.\n"
-    ],
-    [
-      20,
-      2,
-      2,
-      2,
-      "b928e609075e5d62bf4b2d5206bc06b83b638d09bfeacb0bfb3e1aecfe438184",
-      "- Art: Scenario Roblox procedures for asset checks, Intelfy for optional preview research. Use generic public queries only. Verify asset rights, hash and contents before reuse. Profile a representative device before adopting an effect. Keep hosted generation and uploads off unless approved.\n- Tooling: for a Rojo project, generate a fresh sourcemap and analyze with matching Roblox definitions. Keep Lune for pure logic. Require actual Studio evidence for engine-dependent claims.\n"
-    ],
-    [
-      23,
-      2,
-      2,
-      2,
-      "f5904e94adb78a5cbc873b3505a3e03720136e990ddec227a2e8bed3e1bb9b9c",
-      "## Installed local skills (read on demand)\n"
-    ],
-    [
-      28,
-      2,
-      8,
-      2,
-      "37546840f5f6a921bde39e36900a9d3d73f5eb4a2032a79968349aa95d0cc8f8",
-      ""
-    ],
-    [
-      37,
-      2,
       6,
-      2,
-      "4733c65d3d3e439bdb6a65fdbb5f675a8e4094f260f7a6fadc36a84bd958db3b",
-      "## LihFolk Roblox Game Dev Vault V2 (`lihfolk-cy/v2-vault`)\n- Root: `~/.agents/skill-packs/roblox-v2-vault/`\n- Knowledge vault: `~/.agents/skill-packs/roblox-v2-vault/LihFolk Vault V2/`\n- Sub-skills (22): council-method, lihfolk, lihfolk-assets, lihfolk-figma, lihfolk-sfx, lihfolk-systems, lihfolk-tutorial, lihfolk-ui, lihfolk-vfx, lihfolk-worldbuilding, quality-score, roblox-anti-exploit-review, roblox-asset-import, roblox-blender-modeling, roblox-datastore-safety, roblox-debugging, roblox-monetization-compliance, roblox-performance-audit, roblox-secure-remotes, roblox-system-builder, roblox-trend-game, roblox-ui-builder\n"
-    ],
-    [
-      44,
-      2,
-      6,
-      2,
-      "616fae5e900f155cb1c8e76d161e5a614d0534f7724691947dc39b7b481becef",
-      "## 70-skill catalog (`awesome-roblox-skills`)\n- Catalog index: `~/.agents/skill-packs/awesome-roblox-skills/README.md`\n- Structured JSON: `~/.agents/skill-packs/awesome-roblox-skills/skills.json`\n"
-    ],
-    [
-      51,
-      2,
-      5,
-      2,
-      "5ddffdb0915f761108c368c7e2694a6f786bdeebdb7bb4d75a0340e9b88ed150",
-      "## Toolchain & default libraries (new projects; an existing repo's AGENTS.md wins)\n- For new Roblox projects, use Rojo and Wally. When available, run `bash tools/roblox-toolchain/check.sh` before setup. Copy its sibling `rokit.toml` only into new repos without pins. Respect existing project versions. Use the sibling `bin/rokit` and `bin/lune` by absolute path. Never change global PATH. Keep Wally lockfiles in version control.\n- For changed Luau run StyLua with Luau syntax, Selene (Luau standard for pure logic, Roblox standard for engine code), and luau-lsp with matching definitions. Build the actual Rojo project. Run trusted pure tests with Lune and a failing control. Keep project-specific headless checks and verify input, visuals and replication in Studio. The toolchain smoke test alone cannot qualify a game.\n- For new reactive UI consider Vide, add Charm only for shared state, and prefer an approved spr source for interruptible transitions with reduced motion. Avoid unverified forks. Respect existing frameworks. Confirm project approval before adding dependencies.\n- Defaults: **ProfileStore** (player data, session locking), **Trove** + **Signal** (cleanup/events).\n- Pick one per job: networking **Zap** or **Blink** (typed, validated remotes); state **Charm**; UI **Fusion** or **Vide** (never both); springs **spr**; projectiles **FastCast2**; NPC paths **SimplePath**; zones **ZonePlus**; debug UI **Iris**; scripts/automation **Lune**.\n- Skip unless needed: roblox-ts, darklua, Open Cloud (only with owner-approved keys).\n- **Open Cloud through Studio (checked 2026-12-24):** no API key needed, but it needs a published game open in Studio. The owner sets access per game in Studio's **MCP Permissions** tab; agents can't change it. New games start at **Balanced**; ask the owner to pick **Safe**, then enable only the read scopes the task needs. Always pass `scopes`. Money, bans, secrets, `universe:write` and `universe-places:write` need approval for that exact action, then get switched off. Studio data stores are live player data. Guide: `https://create.roblox.com/docs/studio/mcp-open-cloud.md`; endpoint index: `https://create.roblox.com/docs/cloud/llms.txt`.\n- **Headless Studio (early access, checked 2026-12-24):** Studio without a window, for agents. Use it only after the owner has been accepted and joined, and re-read the official setup first because it changes: `https://devforum.roblox.com/t/early-access-program-headless-roblox-studio-mcp/5038555`. Open a copy, since closing the session saves the file. One place per process.\n- Free assets worth knowing: Yrizev open-source movement animations (`.rbxm` + `.blend`, credit required); Agentic Icons Studio plugin (model \u2192 transparent icon). Scan any `.rbxm`/plugin for scripts before use; log license in the vault asset register.\n\n## Optional external connector\n- `rolumio.com/skills` \u2014 Blocky Stud / Voxel 3D Roblox model skills (requires one-time Google sign-in at https://rolumio.com/skills).\n"
-    ],
-    [
-      58,
-      2,
-      5,
-      2,
-      "0a118226a3d13bef9554e4ea865559d41b378b3e9e913e998b94c54fee6f1cc6",
-      "\nMirror Roblox Build's specialist split: the planner (**Opus `medium`**) writes the game brief and acceptance checks, then spawns only the specialists needed\u2014each reading **only** its listed skills and owning disjoint files:\n\n1. **Scripting & Systems Specialist** (`antigravity/gemini-helium thought_level=medium` or `codex/gpt-6.3-astra reasoningEffort=low`)\n   - Load only: `roblox-gameplay/SKILL.md`, plus matching `roblox-v2-vault/skills/` (`roblox-system-builder`, `roblox-secure-remotes`, `roblox-datastore-safety`, `roblox-anti-exploit-review`, or `roblox-debugging`).\n   - Owns: Luau server/client gameplay modules, remotes, DataStore persistence, and unit/playtest checks.\n   - Done when: server validates all client inputs, no DataStore race/loss paths, gameplay loop checks pass, and `selene` + `stylua --check` are clean.\n\n2. **UI Specialist** (`antigravity/gemini-helium thought_level=low|medium`)\n   - Load only: `roblox-ui-packs/SKILL.md`, plus `roblox-v2-vault/skills/roblox-ui-builder` (or `lihfolk-ui` / `lihfolk-figma`).\n   - Owns: HUD, shop, inventory, daily rewards, and responsive layout scripts (never gameplay logic).\n   - Done when: mobile/desktop scaling works, buttons wire cleanly to declared remotes, and matches chosen asset pack style.\n\n3. **Assets, 3D & Thumbnails Specialist** (`antigravity/gemini-helium thought_level=low` for boilerplate/catalog, `thought_level=medium` for scene/art, `image-generator` for icons/thumbnails)\n   - Load only: `roblox-thumbnails/SKILL.md`, plus matching `roblox-v2-vault/skills/` (`lihfolk-assets`, `lihfolk-worldbuilding`, `lihfolk-vfx`, `lihfolk-sfx`, `roblox-asset-import`, `roblox-blender-modeling`) or `~/.agents/skills/blender-3d/SKILL.md`.\n   - Owns: 3D asset specs/exports (`.glb` via Bob, `npx -y sculta-3d@0.5.0`, or Blender \u2014 see `blender-3d`), VFX/SFX wiring, icons, and store thumbnails.\n   - Done when: assets fit Roblox triangle/size limits, import cleanly, and thumbnails are upload-ready.\n\nRead only the specific skill or vault note relevant to the current Roblox task.\n\n4. **Studio Plugin Specialist** (route through the project quota policy)\n   - Load `~/.agents/skills/roblox-plugin-dev/SKILL.md` for Studio editor automation, toolbar actions and dock widgets.\n   - Own only the plugin source and fixtures. Keep player UI and production places separate.\n   - Verify selection edge cases, unload and reload, and Undo/Redo for mutations. Record evidence in the project plugin library. Mark missing Studio checks pending.\n"
-    ],
-    [
-      65,
       2,
       1,
-      0,
-      "ebfdc941adc02412a06e2299fc7a8f8567ccaeed5610cbe1a8ba34435bc8c37d",
-      "\nWhen present, search the project reference index in the Roblox workspace by title or topic. For other assets search the asset provenance ledger by filename or hash. Read only matches. Use public descriptions for original prototype questions. Check project rules and the asset register before reuse. Never execute downloaded scripts.\n"
+      2,
+      "c49ba00178feed3adcec71a272429552cbfe0c413102d382fcda20d035e2028b",
+      "1. **Access gate:** use only after the owner is accepted, has joined under Early Access Programs, and Studio is on build `0.752.400` (revision `7521754`) or later. Otherwise use normal Studio MCP. Never switch Studio channels to get around this.\n"
+    ],
+    [
+      19,
+      2,
+      1,
+      2,
+      "bb2b89ddb4985ab249791200a2d1544e11826d0454f1290caf89fef68563124b",
+      "Requires Studio from the `ZHeadlessDaemon` channel, build `0.752.400` (revision `7521754`) or later, on Mac or Windows.\n"
+    ]
+  ],
+  "skills/social-scraping/SKILL.md": [
+    [
+      22,
+      2,
+      1,
+      2,
+      "131439f8d96b0726cbeff5b632f152c52e4dcad3baab20a56dcac40c83e4e54b",
+      "If missing or blocked, use a matching Apify Actor only with existing access and authorized budget. For authorized signed-in reading use a browser on your own computer. Never forward cookies, private content or credentials. Respect access restrictions. Report unavailable sources.\n"
     ]
   ]
 }

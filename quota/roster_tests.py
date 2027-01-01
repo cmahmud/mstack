@@ -78,7 +78,7 @@ def approved_target(t):
 	if e not in qp.APPROVED[m]:
 		return False
 	return ("gpt-6.2" not in t and "carbon" not in t.lower()
-		and not (m in ("claudeAgent/claude-opus-5-6", "claudeAgent/claude-sonnet-5-5") and e == "high")
+		and not (m in ("claudeAgent/claude-opus-5-5", "claudeAgent/claude-opus-5-6", "claudeAgent/claude-sonnet-5-5") and e == "high")
 		and not (m == "codex/gpt-6.3-astra" and e == "high"))
 
 
@@ -254,12 +254,13 @@ def opus_sweep():
 									impl = qp.T["glm_low"] if (flag == "astra_low" and kind == "review") else ""
 									r = qp.route(kind, cx, d, units=2, implementer=impl, mistral_free=free,
 										astra=flag == "astra", astra_low=flag == "astra_low", escalate=esc)
+									allow_56 = (kind == "critical" and cx == "high" and cs == "surplus" and not esc and flag is None)
 									bad += [(kind, cx, esc, flag, cs, xs, gs, mname, t) for t in routed_targets(r)
-										if "claude-opus" in t][:1]
+										if "claude-opus" in t and not (allow_56 and t == qp.T["opus_56"] and t in dict(r["plan"]))][:1]
 	return bad
 
 
-case("Opus only plans: no non-architecture route names Opus as worker, reviewer or shadow reviewer (incl. Claude surplus)",
+case("Opus discipline: only architecture (5.5) or surplus critical-high specialist (5.6, never reviewer)",
 	lambda: opus_sweep()[:5], lambda r: r == [])
 case("architecture still routes to Opus (this thread)",
 	lambda: qp.route("architecture", "high", dd(*CL_SURPLUS, *CX, *GM)), lambda r: r["plan"] == [(qp.T["opus"], 1)])
@@ -302,8 +303,12 @@ with patch.object(qp, "dot_enabled", return_value=True), patch.object(qp, "dot_s
 		owns=";".join(f"task:unit-{i}" for i in range(7))),
 		lambda r: "persistent workerCount=6" in r["plan"][0][0] and len(r["plan"]) > 1
 		and qp.T["sonnet"] not in dict(r["plan"]))
-for kind, level in [("ui", "low"), ("ui", "high"), ("debug", "low"), ("debug", "high"), ("implementation", "high")]:
+for kind, level in [("ui", "low"), ("ui", "high")]:
 	case(f"before expiry {kind} {level}", lambda: temporary(kind, level),
+		lambda r: r["plan"] == [(qp.T["sonnet"], 1)] and r["reviewer"] != qp.T["sonnet"])
+for kind, level in [("debug", "low"), ("debug", "high"), ("implementation", "high")]:
+	case(f"before expiry {kind} {level} (Codex first, Sonnet when Codex blocked)",
+		lambda: qp.route(kind, level, dd(*CL_SURPLUS, *STATE_WS["blocked"]("codex"), *GM)),
 		lambda r: r["plan"] == [(qp.T["sonnet"], 1)] and r["reviewer"] != qp.T["sonnet"])
 for active in range(3):
 	case(f"cap and fallback with {active} active", lambda: temporary(active=active, units=3),

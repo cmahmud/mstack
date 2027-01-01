@@ -29,10 +29,38 @@ def reverse_lines(stream):
     yield b"".join(reversed(fragments))
 
 
+def latest_model(path):
+    if not isinstance(path, str) or not path:
+        return None
+    try:
+        with open(path, "rb") as stream:
+            for index, line in enumerate(reverse_lines(stream)):
+                if not line.strip():
+                    continue
+                try:
+                    entry = json.loads(line)
+                except (ValueError, RecursionError):
+                    if index == 0:  # Unfinished final record.
+                        continue
+                    return None
+                if not isinstance(entry, dict):
+                    return None
+                if entry.get("type") != "assistant" or entry.get("isSidechain"):
+                    continue
+                message = entry.get("message")
+                if not isinstance(message, dict):
+                    return None
+                model = message.get("model")
+                if model != "<synthetic>" and not entry.get("isSynthetic"):
+                    return model
+    except (OSError, ValueError):
+        return None
+
+
 # One fixed phrase, alone at the start of a sentence. Any other wording leaves the switch as it was.
 ON = re.compile(
-    r"(?:(?:ok|okay|yes|no|please|just|only|now|and|then|so|go ahead and) )*(?:use|continue with|switch to) opus"
-    r"(?: 5\.6)?(?: (?:only|instead|here|now|please|directly|medium|on medium|not \w+|for (?:this|it|all of (?:this|it)|everything|the code|coding|the build)))*", re.I)
+    r"(?:(?:ok|okay|yes|please|just|only|now|and|then|so|go ahead and) )*(?:use|continue with|switch to) opus"
+    r"(?: 5\.\d+)?(?: (?:only|instead|here|now|please|directly|medium|on medium|not \w+|for (?:this|it|all of (?:this|it)|everything|the code|coding|the build)))*", re.I)
 OFF = re.compile(
     r"\b(?:use|continue with|switch to|back to) (?:the |a |some )?(?:helium|neon|hydrogen|gemini|codex|astra|sonnet|deepseek|mistral|vibe|workers?)\b"
     r"|\b(?:don['\u2019]?t|do not|stop|never|not) (?:use|using) opus\b", re.I)
@@ -95,6 +123,24 @@ def user_chose_opus(path):
     return False
 
 
+def is_delegated_specialist(path):
+    """True when this transcript is a T3-delegated child task (bounded specialist), not a main user chat."""
+    try:
+        with open(path, "rb") as stream:
+            for line in stream:
+                if not (b'"user"' in line or b'"queued_command"' in line):
+                    continue
+                try:
+                    text = user_text(json.loads(line))
+                except (ValueError, RecursionError, AttributeError):
+                    continue
+                if text:
+                    return text.startswith(("Delegated task ", "[T3 Code:"))
+    except (OSError, TypeError):
+        pass
+    return False
+
+
 def main() -> int:
     if os.environ.get("OPUS_ALLOW_DIRECT_EDIT") == "1":
         return 0
@@ -108,6 +154,9 @@ def main() -> int:
         return 0
     ext = Path(file_path).suffix.lower()
     if ext in (".md", ".txt"):
+        return 0
+    model = latest_model(payload.get("transcript_path"))
+    if model == "claude-opus-5-6" and is_delegated_specialist(payload.get("transcript_path")):
         return 0
     if "agent_id" not in payload and user_chose_opus(payload.get("transcript_path")):
         return 0

@@ -2,7 +2,7 @@
 
 Takes a game map from an idea to a finished, playable place. Use it when the user wants a new map or world, or a full redo of one. For one prop use `blender-3d`; for better lighting on a finished map use `roblox-visual-pass.md`.
 
-Work in order. **Stop and wait for the user's OK at each gate**, because later steps are expensive to redo. If the user already has some of this (a finished map, concept art, a blueprint), start at the first missing step.
+Work in order. **Offer checkpoints at each gate, and honor advance approval if the user tells you to proceed** (still check the playable layout before expensive art). If the user already has some of this (a finished map, concept art, a blueprint), start at the first missing step.
 
 Save everything in one folder in the game project, such as `design/map/`, with links in the project's vault if it has one. `vision.md` there is the source of truth, so a new thread can carry on from it.
 
@@ -40,11 +40,11 @@ One table: name, area, how many, size, triangle limit, moving parts, source, lic
 Modeling can run in parallel with separate files. Only one agent edits the open Studio place at a time. Save a version before each area.
 
 ## 7. Critic and polish
-Send a fresh reviewer that built none of it. Give it `vision.md`, the concept art, the blueprint and current pictures from fixed spots, plus a play video if there is one. It checks each item from step 1, area by area, and lists what falls short, worst first. Fix, then review once more: two rounds at most. If the user wants more than that, suggest polish mode.
+Send a fresh reviewer that built none of it. Give it `vision.md`, the concept art, the blueprint and current pictures from fixed spots, plus a play video if there is one. It checks each item from step 1, area by area, and lists what falls short, worst first. Fix, then review once more only if changes were made (skip a second review if round 1 is clean; counts toward the 2-round global cap). If the user wants more than that, suggest polish mode.
 
 Finish with the concept art beside the real thing for each area, the performance numbers, credits for free assets, and what is still weak.
 
 ## Always
-- Normal routing, leases and effort caps apply. This is many sessions of work, so say which step is next and roughly how much is left instead of running it all in one go.
+- Normal routing, leases and effort caps apply. For large maps, note which step is next and roughly how much is left; split across sessions only when needed.
 - Uploads, publishing and paid generation need the user's explicit OK each time.
 - Don't add areas or features the user didn't approve. Put new ideas in a "later" list in `vision.md`.
